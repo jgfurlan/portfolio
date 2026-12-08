@@ -204,6 +204,7 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
                     />
                   ) : null}
                   <m.path
+                    data-noscript-reveal
                     d={barPath(x, y(bar.from), y(bar.to), barW)}
                     className={`${tone} transition-opacity duration-300`}
                     style={{ opacity: dim ? 0.4 : 1, transformBox: 'fill-box', transformOrigin: negative ? 'top' : 'bottom' }}

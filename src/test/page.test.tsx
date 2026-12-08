@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { PORTRAIT_SIZES } from '../components/Portrait';
+import { render as renderOnServer } from '../entry-server';
 import { CASE_STUDIES, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
 
 // Vitest runs from the project root.
@@ -37,6 +38,25 @@ describe('page structure', () => {
     for (const link of container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')) {
       expect(link.rel).toContain('noreferrer');
       expect(link.href.startsWith('https://')).toBe(true);
+    }
+  });
+});
+
+describe('without JavaScript', () => {
+  it('reveals every revenue bridge bar that the server renders collapsed', () => {
+    const index = new DOMParser().parseFromString(readFileSync(resolve(ROOT, 'index.html'), 'utf8'), 'text/html');
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(index.querySelector('noscript style')?.textContent ?? '');
+    const resets = ([...sheet.cssRules] as CSSStyleRule[]).filter(
+      (rule) => rule.style.getPropertyValue('transform') === 'none' && rule.style.getPropertyPriority('transform') === 'important',
+    );
+
+    const page = new DOMParser().parseFromString(`<div id="root">${renderOnServer()}</div>`, 'text/html');
+    const bars = [...page.querySelectorAll<SVGPathElement>('[aria-label="Revenue bridge bars"] path')];
+    expect(bars).toHaveLength(SYNTHETIC_BRIDGE.length);
+    for (const bar of bars) {
+      expect(bar.getAttribute('style')).toContain('scaleY(0)');
+      expect(resets.some((rule) => bar.matches(rule.selectorText))).toBe(true);
     }
   });
 });
