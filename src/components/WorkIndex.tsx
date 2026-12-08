@@ -1,5 +1,5 @@
 import { AnimatePresence, m, useMotionValue, useSpring } from 'motion/react';
-import { useState, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { CASE_STUDIES, LAB } from '../data/profile';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -52,6 +52,7 @@ export function WorkIndex() {
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const showPreview = canHover && !reduced;
   const [hovered, setHovered] = useState<Row | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 260, damping: 28, mass: 0.5 });
@@ -59,7 +60,9 @@ export function WorkIndex() {
 
   const onMove = (event: PointerEvent<HTMLUListElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    x.set(event.clientX - rect.left);
+    const left = event.clientX - rect.left;
+    const span = previewRef.current?.offsetWidth ?? 0;
+    x.set(left + span > rect.width ? left - span : left);
     y.set(event.clientY - rect.top);
   };
 
@@ -104,15 +107,16 @@ export function WorkIndex() {
 
       {showPreview ? (
         <m.div
+          ref={previewRef}
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-20 hidden md:block"
+          className="pointer-events-none absolute top-0 left-0 z-20 hidden w-[22rem] md:block"
           style={{ x: sx, y: sy }}
         >
           <AnimatePresence>
             {hovered ? (
               <m.div
                 key={hovered.id}
-                className="glass absolute -top-28 left-10 w-[17rem] overflow-hidden rounded-2xl p-1.5"
+                className="glass absolute inset-x-10 -top-28 overflow-hidden rounded-2xl p-1.5"
                 initial={{ opacity: 0, scale: 0.9, rotate: -4 }}
                 animate={{ opacity: 1, scale: 1, rotate: -2 }}
                 exit={{ opacity: 0, scale: 0.94 }}

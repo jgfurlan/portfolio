@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdempotencyLab } from '../components/IdempotencyLab';
 import { LightboxProvider } from '../components/Lightbox';
 import { PulsoEdition } from '../components/PulsoEdition';
@@ -8,6 +8,7 @@ import { ScreenGallery } from '../components/ScreenGallery';
 import { Waterfall } from '../components/Waterfall';
 import { CASE_STUDIES, SYNTHETIC_BRIDGE } from '../data/profile';
 import { PULSO_EDITIONS, summarize, type PulsoEditionData } from '../data/pulso';
+import { setReducedMotion } from './media';
 
 function at<T>(items: readonly T[], index: number): T {
   const item = items[index];
@@ -89,7 +90,45 @@ describe('ScreenGallery', () => {
 });
 
 describe('IdempotencyLab', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('waits at step 0, without an outcome, until it scrolls into view', async () => {
+    const observers: IntersectionObserverCallback[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(<IdempotencyLab />);
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('0 rows')).toBeInTheDocument();
+    expect(panel.querySelector('[aria-live]')).toBeEmptyDOMElement();
+
+    act(() => {
+      for (const notify of observers) {
+        notify([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      }
+    });
+    expect(await within(panel).findByText('1 row', undefined, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('shows the finished flow straight away with reduced motion', () => {
+    setReducedMotion(true);
+    render(<IdempotencyLab />);
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('1 row')).toBeInTheDocument();
+    expect(panel.querySelector('[aria-live]')).not.toBeEmptyDOMElement();
+  });
+
   it('answers a retry after a timeout with 409 and keeps a single pending payout', async () => {
+    setReducedMotion(true);
     const user = userEvent.setup();
     render(<IdempotencyLab />);
     await user.click(screen.getByRole('tab', { name: 'Timeout + retry' }));
@@ -101,6 +140,7 @@ describe('IdempotencyLab', () => {
   });
 
   it('releases the order only on a proven refusal', async () => {
+    setReducedMotion(true);
     const user = userEvent.setup();
     render(<IdempotencyLab />);
     await user.click(screen.getByRole('tab', { name: 'Provider refuses' }));

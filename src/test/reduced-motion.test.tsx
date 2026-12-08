@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { canRunDecorativeWebGL } from '../lib/webgl';
@@ -26,8 +26,18 @@ function fakeWindow(options: {
   } as unknown as Window;
 }
 
+function stubCapableDevice() {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    getExtension: () => null,
+  } as unknown as RenderingContext);
+  Object.defineProperty(navigator, 'deviceMemory', { configurable: true, value: 8 });
+  vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(8);
+}
+
 afterEach(() => {
   createSilkScene.mockClear();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(navigator, 'deviceMemory');
 });
 
 describe('reduced motion and device gating', () => {
@@ -40,7 +50,14 @@ describe('reduced motion and device gating', () => {
     expect(canRunDecorativeWebGL(fakeWindow({ webgl: false }))).toBe(false);
   });
 
+  it('loads the WebGL scene on a capable device when motion is allowed', async () => {
+    stubCapableDevice();
+    render(<App />);
+    await waitFor(() => expect(createSilkScene).toHaveBeenCalled(), { timeout: 3000 });
+  });
+
   it('never loads the WebGL scene when the user prefers reduced motion', async () => {
+    stubCapableDevice();
     setReducedMotion(true);
     render(<App />);
     await act(async () => {

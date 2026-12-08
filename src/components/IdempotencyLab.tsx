@@ -1,10 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { PAYMENT_SCENARIOS, type PayoutStatus, type StepTone } from '../data/payments';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useRovingTabs } from '../hooks/useRovingTabs';
 import { Icon } from './ui/Icon';
 
 const STEP_MS = 900;
+
+const subscribeNever = () => () => undefined;
+const hasObserver = () => typeof IntersectionObserver !== 'undefined';
 
 const TONE_TEXT: Record<StepTone, string> = {
   neutral: 'text-fg',
@@ -28,21 +31,26 @@ const STATUS_STYLE: Record<PayoutStatus, string> = {
 
 export function IdempotencyLab() {
   const reduced = usePrefersReducedMotion();
+  const canObserve = useSyncExternalStore(subscribeNever, hasObserver, () => false);
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [run, setRun] = useState(0);
   const [progress, setProgress] = useState<{ key: string; step: number }>({ key: '', step: 0 });
   const [armed, setArmed] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
+  const play = () => {
+    setArmed(true);
+    setRun((r) => r + 1);
+  };
   const { tabProps } = useRovingTabs(PAYMENT_SCENARIOS.length, scenarioIndex, (i) => {
     setScenarioIndex(i);
-    setRun((r) => r + 1);
+    play();
   });
 
   const scenario = PAYMENT_SCENARIOS[scenarioIndex] ?? PAYMENT_SCENARIOS[0];
   const total = scenario?.steps.length ?? 0;
   const runKey = `${scenarioIndex}:${run}`;
-  const animate = !reduced && armed;
+  const animate = !reduced && canObserve;
   const visible = animate ? (progress.key === runKey ? progress.step : 0) : total;
 
   // Start playing the first time the demo scrolls into view.
@@ -63,7 +71,7 @@ export function IdempotencyLab() {
   }, []);
 
   useEffect(() => {
-    if (!animate) return undefined;
+    if (!animate || !armed) return undefined;
     let step = 0;
     const tick = () => {
       step += 1;
@@ -72,7 +80,7 @@ export function IdempotencyLab() {
     };
     let timer = setTimeout(tick, 250);
     return () => clearTimeout(timer);
-  }, [animate, runKey, total]);
+  }, [animate, armed, runKey, total]);
 
   if (!scenario) return null;
   const shown = Math.max(visible, 0);
@@ -85,7 +93,7 @@ export function IdempotencyLab() {
         <span className="font-mono text-[0.75rem] text-subtle">PIX shipping payout · order 7Q2</span>
         <button
           type="button"
-          onClick={() => setRun((r) => r + 1)}
+          onClick={play}
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.6875rem] text-subtle ring-1 ring-fg/10 transition-colors hover:text-fg hover:ring-fg/25"
         >
           <Icon name="replay" size={12} />
