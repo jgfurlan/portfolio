@@ -1,0 +1,161 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { IdempotencyLab } from '../components/IdempotencyLab';
+import { LightboxProvider } from '../components/Lightbox';
+import { PulsoEdition } from '../components/PulsoEdition';
+import { ScreenGallery } from '../components/ScreenGallery';
+import { Waterfall } from '../components/Waterfall';
+import { CASE_STUDIES, SYNTHETIC_BRIDGE } from '../data/profile';
+import { PULSO_EDITIONS, summarize, type PulsoEditionData } from '../data/pulso';
+
+function at<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  if (item === undefined) throw new Error(`Nothing at index ${index}`);
+  return item;
+}
+
+const popups = at(
+  CASE_STUDIES.filter((c) => c.id === 'popups'),
+  0,
+);
+
+function renderGallery() {
+  return render(
+    <LightboxProvider>
+      <ScreenGallery title={popups.title} screens={popups.screens} />
+    </LightboxProvider>,
+  );
+}
+
+describe('ScreenGallery', () => {
+  it('switches screens by click and by arrow keys, with roving focus', async () => {
+    const user = userEvent.setup();
+    renderGallery();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(popups.screens.length);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(at(tabs, 2));
+    expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent(at(popups.screens, 2).caption);
+
+    await user.keyboard('{ArrowRight}');
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(tabs[2]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('keeps focus and Escape working after a click on non-interactive dialog content', async () => {
+    const user = userEvent.setup();
+    renderGallery();
+    await user.click(screen.getByRole('button', { name: /full screen/i }));
+    const dialog = await screen.findByRole('dialog');
+
+    await user.click(within(dialog).getByRole('img'));
+    expect(dialog).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+
+    await user.click(within(dialog).getByText(at(popups.screens, 0).caption));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the lightbox, navigates, and closes on Escape with focus restored', async () => {
+    const user = userEvent.setup();
+    renderGallery();
+    const opener = screen.getByRole('button', { name: /full screen/i });
+    await user.click(opener);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByRole('button', { name: /close/i })).toHaveFocus();
+    expect(within(dialog).getByText(`1 / ${popups.screens.length}`)).toBeInTheDocument();
+
+    await user.keyboard('{ArrowRight}');
+    expect(within(dialog).getByText(`2 / ${popups.screens.length}`)).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    await user.keyboard('{Escape}');
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(opener).toHaveFocus();
+  });
+});
+
+describe('IdempotencyLab', () => {
+  it('answers a retry after a timeout with 409 and keeps a single pending payout', async () => {
+    const user = userEvent.setup();
+    render(<IdempotencyLab />);
+    await user.click(screen.getByRole('tab', { name: 'Timeout + retry' }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('409 Conflict')).toBeInTheDocument();
+    expect(within(panel).getByText('1 row')).toBeInTheDocument();
+    expect(within(panel).getByText('pending')).toBeInTheDocument();
+    expect(within(panel).getByText(/waiting for reconciliation/)).toBeInTheDocument();
+  });
+
+  it('releases the order only on a proven refusal', async () => {
+    const user = userEvent.setup();
+    render(<IdempotencyLab />);
+    await user.click(screen.getByRole('tab', { name: 'Provider refuses' }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('refused')).toBeInTheDocument();
+    expect(within(panel).getByText(/Order released, a new attempt is safe/)).toBeInTheDocument();
+  });
+});
+
+describe('Pulso edition', () => {
+  it('starts on the first edition at 120.0% coverage', () => {
+    render(<PulsoEdition />);
+    expect(screen.getByRole('tab', { name: /00h/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('120.0%')).toBeInTheDocument();
+  });
+
+  it('alerts under the illustrative floor and never shows a missing source as zero', async () => {
+    const user = userEvent.setup();
+    render(<PulsoEdition />);
+    await user.click(screen.getByRole('tab', { name: /16h/ }));
+    expect(screen.getByRole('list', { name: 'Alerts' })).toHaveTextContent('Coverage is under the illustrative 80% floor');
+
+    await user.click(screen.getByRole('tab', { name: /20h/ }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Unavailable')).toBeInTheDocument();
+    expect(within(panel).getByText('not published')).toBeInTheDocument();
+    expect(within(panel).queryByText('0.0%')).not.toBeInTheDocument();
+  });
+
+  it('applies the illustrative 80% boundary exactly', () => {
+    const at = (coverage: number): PulsoEditionData => ({
+      slot: 'x',
+      time: 'x',
+      backing: { hot: coverage * 100000, cold: 0, pix: 0 },
+      obligations: { wallets: 100000, prediction: 0, points: 0 },
+      treasury: 0,
+    });
+    expect(summarize([at(0.8)], 0).alerts).toEqual([]);
+    expect(summarize([at(0.79999)], 0).alerts).toEqual(['Coverage is under the illustrative 80% floor']);
+    expect(summarize(PULSO_EDITIONS, 0).coverage).toBeCloseTo(1.2, 10);
+  });
+});
+
+describe('Waterfall', () => {
+  it('exposes every step to keyboard users and offers a table view', async () => {
+    const user = userEvent.setup();
+    render(<Waterfall steps={SYNTHETIC_BRIDGE} />);
+    const bars = screen.getAllByRole('img');
+    expect(bars).toHaveLength(SYNTHETIC_BRIDGE.length);
+    act(() => at(bars, 1).focus());
+    expect(screen.getByText('More exams of the same kinds, at last month’s mix and prices.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'table' }));
+    const table = screen.getByRole('table');
+    expect(within(table).getAllByRole('row')).toHaveLength(SYNTHETIC_BRIDGE.length + 1);
+    expect(within(table).getAllByText('R$343,124').length).toBeGreaterThan(0);
+  });
+});
