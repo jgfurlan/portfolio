@@ -29,8 +29,7 @@ const STATUS_STYLE: Record<PayoutStatus, string> = {
   refused: 'bg-love/12 text-love ring-love/30',
 };
 
-/** `wide` puts the ledger and the outcome beside the steps when there is room. */
-export function IdempotencyLab({ wide = false }: { readonly wide?: boolean }) {
+export function IdempotencyLab() {
   const reduced = usePrefersReducedMotion();
   const canObserve = useSyncExternalStore(subscribeNever, hasObserver, () => false);
   const [scenarioIndex, setScenarioIndex] = useState(0);
@@ -90,19 +89,21 @@ export function IdempotencyLab({ wide = false }: { readonly wide?: boolean }) {
 
   return (
     <div ref={rootRef} className="panel overflow-hidden rounded-[1.4rem]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fg/[0.07] bg-deep/40 px-4 py-2.5">
+      <div className="flex min-h-[2.84375rem] flex-wrap items-center justify-between gap-3 border-b border-fg/[0.07] bg-deep/40 px-4 py-2.5">
         <span className="font-mono text-[0.75rem] text-subtle">PIX shipping payout · order 7Q2</span>
-        <button
-          type="button"
-          onClick={play}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.6875rem] text-subtle ring-1 ring-fg/10 transition-colors hover:text-fg hover:ring-fg/25"
-        >
-          <Icon name="replay" size={12} />
-          Replay
-        </button>
+        {animate ? (
+          <button
+            type="button"
+            onClick={play}
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.6875rem] text-subtle ring-1 ring-fg/10 transition-colors hover:text-fg hover:ring-fg/25"
+          >
+            <Icon name="replay" size={12} />
+            Replay
+          </button>
+        ) : null}
       </div>
 
-      <div className={`px-4 pt-4 sm:px-5 ${wide ? 'lg:px-6' : ''}`}>
+      <div className="px-4 pt-4 sm:px-5 lg:px-6">
         <div role="tablist" aria-label="Payout scenarios" className="grid grid-cols-3 gap-1.5 rounded-2xl bg-deep/50 p-1">
           {PAYMENT_SCENARIOS.map((s, i) => (
             <button
@@ -124,7 +125,7 @@ export function IdempotencyLab({ wide = false }: { readonly wide?: boolean }) {
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${scenarioIndex}`}
-        className={`px-4 py-5 sm:px-5 ${wide ? 'lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8 lg:px-6' : ''}`}
+        className="px-4 py-5 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8 lg:px-6"
       >
         <ol className="relative space-y-1">
           {scenario.steps.map((step, i) => {
@@ -154,11 +155,7 @@ export function IdempotencyLab({ wide = false }: { readonly wide?: boolean }) {
           })}
         </ol>
 
-        <div
-          className={`mt-5 grid gap-3 sm:grid-cols-2 sm:items-stretch ${
-            wide ? 'lg:mt-1 lg:grid-cols-1 lg:content-start lg:items-start' : ''
-          }`}
-        >
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:items-stretch lg:mt-1 lg:grid-cols-1 lg:content-start lg:items-start">
           <div className="rounded-xl border border-fg/[0.07] bg-deep/50 p-3.5 font-mono text-[0.75rem]">
             <p className="text-subtle">payouts where order = 7Q2</p>
             <div className="mt-2 flex min-h-7 items-center gap-3 text-fg">
