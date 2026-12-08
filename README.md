@@ -52,8 +52,9 @@ The canonical URL, the Open Graph and Twitter tags in `index.html`,
 custom domain is chosen, change it in those three files. `public/og-image.png` is
 the 1200x630 link preview.
 
-The build reads `BASE_PATH` (default `/`) as the path the site is served from. A
-GitHub Pages project site needs `BASE_PATH=/portfolio/ pnpm build`; there,
+The build reads `BASE_PATH` (default `/`) as the path the site is served from, with
+or without its trailing slash. A GitHub Pages project site needs
+`BASE_PATH=/portfolio pnpm build`; there,
 crawlers read `robots.txt` only from the host root, so the copy under
 `/portfolio/` has no effect. The hosting target and any custom domain are still to
 be decided.
