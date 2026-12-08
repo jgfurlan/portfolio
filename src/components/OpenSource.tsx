@@ -77,7 +77,7 @@ function Card({ item }: { readonly item: OpenSourceItem }) {
 
 export function OpenSource() {
   return (
-    <section id="open-source" aria-labelledby="oss-title" className="relative py-24 sm:py-32">
+    <section id="open-source" aria-labelledby="oss-title" className="relative py-14 sm:py-16">
       <div className="container-page">
         <SectionHeading
           id="oss-title"
@@ -86,7 +86,7 @@ export function OpenSource() {
         >
           Merged upstream, <em className="text-iris">in Rust.</em>
         </SectionHeading>
-        <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {OPEN_SOURCE.map((item, i) => (
             <Reveal key={item.id} delay={i * 0.06} className="h-full">
               <Card item={item} />

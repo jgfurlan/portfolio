@@ -35,9 +35,22 @@ rules to the rendered page, attributes included.
 - Every claim comes from merged pull requests, repository READMEs or the profile
   facts. Only public open-source work is cited by repository and pull request.
 - Screenshots in `public/images/work` show synthetic, mock or local test data, with
-  anything sensitive cropped or blurred.
+  anything sensitive cropped or blurred. The example message in the pop-up editor
+  was replaced with neutral copy.
+- Each screenshot has a `-m.webp` focal crop at twice a phone's display width,
+  served below 640px, and pt-BR screens carry a short English glossary.
 - The Laboratório Furlan section is 100% synthetic: a generated dataset run through
-  the lab's real pipeline. No patient, payer or revenue data appears anywhere.
+  the lab's real pipeline. No patient, payer or revenue data appears anywhere. The
+  report image uses Rosé Pine Dawn with the page's fonts, and every BRL figure on
+  the page follows pt-BR conventions (`R$ 91.991`, `12.722`).
+
+## Site URL and sharing
+
+The canonical URL, the Open Graph and Twitter tags in `index.html`,
+`public/robots.txt` and `public/sitemap.xml` all use
+`https://jgfurlan.github.io/portfolio/`, and a test keeps them in step. When a
+custom domain is chosen, change it in those three files. `public/og-image.png` is
+the 1200x630 link preview.
 
 ## Motion and performance
 

@@ -21,6 +21,11 @@ export const PROFILE = {
     height: 750,
     alt: 'Portrait of João Gabriel Furlan standing in front of the Laboratório Furlan building',
   },
+  avatar: {
+    src: '/images/joao-furlan-avatar.webp',
+    width: 144,
+    height: 144,
+  },
 } as const;
 
 export interface NavItem {
@@ -49,6 +54,16 @@ export const HERO_STATS: readonly HeroStat[] = [
   { value: '11', label: 'years at the lab', detail: 'Operations at Laboratório Furlan, data work since 2019' },
 ];
 
+/** A focal crop of a screen at twice the phone display width, so its text stays legible. */
+export interface ScreenCrop {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A pt-BR label visible on a screen and its English meaning. */
+export type GlossaryEntry = readonly [ptBR: string, en: string];
+
 export interface Screen {
   readonly id: string;
   readonly label: string;
@@ -58,6 +73,9 @@ export interface Screen {
   readonly height: number;
   readonly alt: string;
   readonly chrome: string;
+  readonly mobile: ScreenCrop;
+  /** Key labels of a pt-BR screen, translated for English readers. */
+  readonly glossary?: readonly GlossaryEntry[];
 }
 
 export type CaseVisual = 'gallery' | 'pulso' | 'payments' | 'lab';
@@ -78,63 +96,39 @@ export interface CaseStudy {
   readonly accent: 'rose' | 'iris' | 'foam' | 'gold' | 'love';
   /** Hover preview in the work index; omitted where the visual is native, not a screenshot. */
   readonly preview?: string;
+  /** 'wide' gives the visual the full width, with the text above and below it. */
+  readonly layout?: 'split' | 'wide';
 }
+
+const crop = (name: string, width = 696, height = 522): ScreenCrop => ({
+  src: `/images/work/${name}-m.webp`,
+  width,
+  height,
+});
 
 export const CASE_STUDIES: readonly CaseStudy[] = [
   {
-    id: 'popups',
+    id: 'payments',
     index: '01',
-    title: 'Pop-Up System',
-    kicker: 'In-app messaging, end to end',
-    context: 'Hubib SuperApp',
-    role: 'Backend API and admin panel',
-    period: 'Sep to Oct 2026',
+    title: 'Payment integrity',
+    kicker: 'Idempotent money movement',
+    context: 'Hubib Marketplace',
+    role: 'Payments and marketplace backend',
+    period: 'Oct to Nov 2026',
     summary:
-      'Marketing schedules in-app pop-ups in four formats and four languages, previews them live, and nothing reaches customers without a second factor.',
+      'Debits, refunds and PIX shipping payouts for a marketplace paid with wallet balance and points, built so a timeout and a retry can never pay twice.',
     highlights: [
-      'Four formats (modal, bottom sheet, top banner, fullscreen) and three content types: manual, image, and short vertical video uploaded to PandaVideo over TUS by the backend, so the API key never reaches the browser.',
-      'Four locales resolved as requested locale, then pt-BR, then root columns. One click drafts the translations, and the route only returns suggestions for the operator to review: it never publishes on its own.',
-      'The first translator used the Anthropic SDK with Zod structured output, rate limiting and prompt-injection defenses, failing closed. It was later moved to an internal translation worker.',
-      'Every pop-up is born inactive. Publishing requires a second factor, and any edit pauses a live pop-up.',
-      'Frequency capping evaluated on the server (once per day, until clicked), audiences by Club, Hubib Try and card tier, a monthly lineup with drag-to-reorder priority, and a live mobile and desktop simulator.',
-      'Two hostile review passes before merge, each fix landing with a test that failed first: the module suite grew from 303 to 423 tests.',
+      'One debit per order: partial unique indexes plus pg_advisory_xact_lock per order, and a dedupe that also checks the amount and tokens.',
+      'PIX shipping payouts are reserved as pending before the provider call, with the check and the insert in one transaction serialized per order.',
+      'Proven refusals release the order; ambiguous outcomes (timeout, network) stay pending for reconciliation; a resend gets HTTP 409 instead of a false paid.',
+      'No duplicate payouts in the timeout and expired-lock scenarios, covered by tests. The marketplace had not launched yet, so this was validated locally and in staging.',
+      'Put a staging database created with db push under Prisma migrations: schema diff in a disposable container, migrate resolve, a verified pg_dump backup, a rehearsal on a TEMPLATE copy, and migrate diff --exit-code at zero before touching the real one.',
     ],
-    stack: ['TypeScript', 'Fastify', 'Prisma', 'PostgreSQL', 'Redis', 'React', 'TanStack Query', 'Ajv', 'Zod'],
-    visual: 'gallery',
-    accent: 'rose',
-    preview: '/images/work/popups-preview.webp',
-    screens: [
-      {
-        id: 'popups-editor',
-        label: 'Editor',
-        caption: 'Composer with four locales, one-click translation drafts and the live mobile simulator.',
-        src: '/images/work/popups-editor.webp',
-        width: 856,
-        height: 1740,
-        alt: 'Pop-up editor in the Hubib admin panel showing type selection, the four locale tabs and a live mobile simulator',
-        chrome: 'admin / pop-ups / new',
-      },
-      {
-        id: 'popups-preview',
-        label: 'Preview',
-        caption: 'Desktop preview with locale switcher and the delivery settings the server enforces.',
-        src: '/images/work/popups-preview.webp',
-        width: 1152,
-        height: 784,
-        alt: 'Pop-up preview modal with desktop simulator, locale switcher and delivery settings; engagement numbers are blurred',
-        chrome: 'admin / pop-ups / preview',
-      },
-      {
-        id: 'popups-calendar',
-        label: 'Lineup',
-        caption: 'Monthly lineup: every day shows what is live and what is queued behind it.',
-        src: '/images/work/popups-calendar.webp',
-        width: 856,
-        height: 662,
-        alt: 'Monthly pop-up lineup calendar showing active and queued pop-ups per day',
-        chrome: 'admin / pop-ups / calendar',
-      },
-    ],
+    stack: ['TypeScript', 'NestJS', 'Fastify', 'Prisma', 'PostgreSQL', 'Redis'],
+    visual: 'payments',
+    layout: 'wide',
+    accent: 'love',
+    screens: [],
   },
   {
     id: 'decripto',
@@ -168,12 +162,96 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         height: 1180,
         alt: 'DeCripto admin screen with layout, year and month selectors, a summary of operations by type and a table of issues with masked customer IDs, filled with synthetic data',
         chrome: 'admin / control / decripto',
+        mobile: crop('decripto-preview'),
+        glossary: [
+          ['Gerar prévia', 'Generate preview'],
+          ['Operações por tipo', 'Operations by type'],
+          ['Pendências', 'Issues'],
+          ['cadastro de estrangeiro', 'foreign-customer registration'],
+          ['Baixar XLSX (conferência)', 'Download the reconciliation XLSX'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'popups',
+    index: '03',
+    title: 'Pop-Up System',
+    kicker: 'In-app messaging, end to end',
+    context: 'Hubib SuperApp',
+    role: 'Backend API and admin panel',
+    period: 'Sep to Oct 2026',
+    summary:
+      'Marketing schedules in-app pop-ups in four formats and four languages, previews them live, and nothing reaches customers without a second factor.',
+    highlights: [
+      'Four formats (modal, bottom sheet, top banner, fullscreen) and three content types: manual, image, and short vertical video uploaded to PandaVideo over TUS by the backend, so the API key never reaches the browser.',
+      'Four locales resolved as requested locale, then pt-BR, then root columns. One click drafts the translations, and the route only returns suggestions for the operator to review: it never publishes on its own.',
+      'The first translator used the Anthropic SDK with Zod structured output, rate limiting and prompt-injection defenses, failing closed. It was later moved to an internal translation worker.',
+      'Every pop-up is born inactive. Publishing requires a second factor, and any edit pauses a live pop-up.',
+      'Frequency capping evaluated on the server (once per day, until clicked), audiences by Club, Hubib Try and card tier, a monthly lineup with drag-to-reorder priority, and a live mobile and desktop simulator.',
+      'Two hostile review passes before merge, each fix landing with a test that failed first: the module suite grew from 303 to 423 tests.',
+    ],
+    stack: ['TypeScript', 'Fastify', 'Prisma', 'PostgreSQL', 'Redis', 'React', 'TanStack Query', 'Ajv', 'Zod'],
+    visual: 'gallery',
+    accent: 'rose',
+    preview: '/images/work/popups-preview.webp',
+    screens: [
+      {
+        id: 'popups-editor',
+        label: 'Editor',
+        caption: 'Composer with four locales, one-click translation drafts and the live mobile simulator.',
+        src: '/images/work/popups-editor.webp',
+        width: 856,
+        height: 1740,
+        alt: 'Pop-up editor in the Hubib admin panel showing type selection, the four locale tabs and a live mobile simulator',
+        chrome: 'admin / pop-ups / new',
+        mobile: crop('popups-editor'),
+        glossary: [
+          ['Tipo de Pop-up', 'Pop-up type'],
+          ['Idiomas & Traduções', 'Languages and translations'],
+          ['Traduzir idiomas', 'Translate languages'],
+          ['Simulador em tempo real', 'Live simulator'],
+        ],
+      },
+      {
+        id: 'popups-preview',
+        label: 'Preview',
+        caption: 'Desktop preview with locale switcher and the delivery settings the server enforces.',
+        src: '/images/work/popups-preview.webp',
+        width: 1152,
+        height: 784,
+        alt: 'Pop-up preview modal with desktop simulator, locale switcher and delivery settings; engagement numbers are blurred',
+        chrome: 'admin / pop-ups / preview',
+        mobile: crop('popups-preview', 672, 504),
+        glossary: [
+          ['Configurações da notificação', 'Notification settings'],
+          ['Prioridade de fila', 'Queue priority'],
+          ['Período ativo', 'Active period'],
+          ['Métricas de engajamento', 'Engagement metrics, blurred'],
+        ],
+      },
+      {
+        id: 'popups-calendar',
+        label: 'Lineup',
+        caption: 'Monthly lineup: every day shows what is live and what is queued behind it.',
+        src: '/images/work/popups-calendar.webp',
+        width: 856,
+        height: 662,
+        alt: 'Monthly pop-up lineup calendar showing active and queued pop-ups per day',
+        chrome: 'admin / pop-ups / calendar',
+        mobile: crop('popups-calendar'),
+        glossary: [
+          ['Agenda mensal', 'Monthly schedule'],
+          ['ativo', 'live'],
+          ['em fila', 'queued'],
+          ['Livre', 'Free'],
+        ],
       },
     ],
   },
   {
     id: 'pulso',
-    index: '03',
+    index: '04',
     title: 'Pulso',
     kicker: 'A pulse of the business every four hours',
     context: 'Hubib SuperApp',
@@ -194,7 +272,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
   },
   {
     id: 'backoffice',
-    index: '04',
+    index: '05',
     title: 'Back-office',
     kicker: 'Operator screens that show their sources',
     context: 'Hubib admin and Hubib Shop',
@@ -219,9 +297,16 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         caption: 'Units sold per tier and month, with value and average ticket. Synthetic end-to-end data.',
         src: '/images/work/backoffice-cards.webp',
         width: 936,
-        height: 1000,
+        height: 1028,
         alt: 'Card sales panel with stacked bars of units sold per tier and month and a sortable table by tier, filled with synthetic data',
         chrome: 'admin / dashboard / cards',
+        mobile: crop('backoffice-cards'),
+        glossary: [
+          ['Vendas de Cartões', 'Card sales'],
+          ['Unidades vendidas por nível e mês', 'Units sold per tier and month'],
+          ['Ticket médio', 'Average ticket'],
+          ['Origem do saldo', 'Balance source'],
+        ],
       },
       {
         id: 'backoffice-funnel',
@@ -232,6 +317,13 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         height: 570,
         alt: 'Tier upgrade funnel and cards expiring in 0 to 30, 31 to 60 and 61 to 90 days, filled with synthetic data',
         chrome: 'admin / dashboard / cards',
+        mobile: crop('backoffice-funnel'),
+        glossary: [
+          ['Funil de nível', 'Tier funnel'],
+          ['mediana', 'median'],
+          ['Cartões vencendo', 'Cards expiring'],
+          ['Em 0 a 30 dias', 'In 0 to 30 days'],
+        ],
       },
       {
         id: 'shop-admin-today',
@@ -242,6 +334,14 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         height: 900,
         alt: 'Hubib Shop admin Today screen with decision queue, weekly volume and monthly order funnel, filled with local test data',
         chrome: 'shop admin / today',
+        mobile: crop('shop-admin-today'),
+        glossary: [
+          ['Hoje', 'Today'],
+          ['Precisa de você', 'Needs you'],
+          ['Decidir solicitação', 'Decide on a request'],
+          ['Fretes a aprovar', 'Shipping to approve'],
+          ['Repasses a pagar', 'Supplier payouts due'],
+        ],
       },
       {
         id: 'shop-admin-permissions',
@@ -252,6 +352,12 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         height: 790,
         alt: 'Hubib Shop admin settings with a permissions-by-role table listing each permission and what it allows',
         chrome: 'shop admin / settings',
+        mobile: crop('shop-admin-permissions'),
+        glossary: [
+          ['Configurações', 'Settings'],
+          ['Acessos e equipe', 'Access and team'],
+          ['Transportadoras', 'Carriers'],
+        ],
       },
       {
         id: 'shop-admin-disputes',
@@ -262,30 +368,16 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         height: 760,
         alt: 'Hubib Shop dispute report with counters for open, decided and paid disputes, on an empty local database',
         chrome: 'shop admin / reports / disputes',
+        mobile: crop('shop-admin-disputes'),
+        glossary: [
+          ['Disputas', 'Disputes'],
+          ['Decididas sem execução', 'Decided, not executed'],
+          ['Silêncio do cliente', 'Customer silence'],
+          ['Pago ao comprador', 'Paid to the buyer'],
+          ['Desfechos', 'Outcomes'],
+        ],
       },
     ],
-  },
-  {
-    id: 'payments',
-    index: '05',
-    title: 'Payment integrity',
-    kicker: 'Idempotent money movement',
-    context: 'Hubib Marketplace',
-    role: 'Payments and marketplace backend',
-    period: 'Oct to Nov 2026',
-    summary:
-      'Debits, refunds and PIX shipping payouts for a marketplace paid with wallet balance and points, built so a timeout and a retry can never pay twice.',
-    highlights: [
-      'One debit per order: partial unique indexes plus pg_advisory_xact_lock per order, and a dedupe that also checks the amount and tokens.',
-      'PIX shipping payouts are reserved as pending before the provider call, with the check and the insert in one transaction serialized per order.',
-      'Proven refusals release the order; ambiguous outcomes (timeout, network) stay pending for reconciliation; a resend gets HTTP 409 instead of a false paid.',
-      'No duplicate payouts in the timeout and expired-lock scenarios, covered by tests. The marketplace had not launched yet, so this was validated locally and in staging.',
-      'Put a staging database created with db push under Prisma migrations: schema diff in a disposable container, migrate resolve, a verified pg_dump backup, a rehearsal on a TEMPLATE copy, and migrate diff --exit-code at zero before touching the real one.',
-    ],
-    stack: ['TypeScript', 'NestJS', 'Fastify', 'Prisma', 'PostgreSQL', 'Redis'],
-    visual: 'payments',
-    accent: 'love',
-    screens: [],
   },
 ];
 

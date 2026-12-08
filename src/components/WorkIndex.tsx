@@ -67,7 +67,7 @@ export function WorkIndex() {
   };
 
   return (
-    <div className="relative mt-14">
+    <div className="relative mt-10">
       <ul
         className="relative border-t border-fg/[0.08]"
         onPointerMove={showPreview ? onMove : undefined}
@@ -79,7 +79,7 @@ export function WorkIndex() {
               href={`#${row.id}`}
               onPointerEnter={() => setHovered(row)}
               onFocus={() => setHovered(null)}
-              className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-1 py-6 outline-offset-[-2px] sm:grid-cols-[3.5rem_1fr_auto] md:grid-cols-[4rem_minmax(0,1.3fr)_minmax(0,1fr)_11rem_2.25rem] md:py-7"
+              className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-1 py-5 outline-offset-[-2px] sm:grid-cols-[3.5rem_1fr_auto] md:grid-cols-[4rem_minmax(0,1.3fr)_minmax(0,1fr)_11rem_2.25rem] md:py-5"
             >
               <span
                 aria-hidden="true"

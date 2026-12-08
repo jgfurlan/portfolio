@@ -22,7 +22,7 @@ export function Contact() {
   }, [copied]);
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden py-24 sm:py-36">
+    <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden py-16 sm:py-20">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgb(196_167_231/0.16),transparent_70%),radial-gradient(40%_40%_at_15%_80%,rgb(235_188_186/0.10),transparent_70%)]"

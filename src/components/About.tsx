@@ -4,13 +4,13 @@ import { SectionHeading } from './ui/SectionHeading';
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative py-24 sm:py-32">
+    <section id="about" aria-labelledby="about-title" className="relative py-14 sm:py-16">
       <div className="container-page">
         <SectionHeading id="about-title" eyebrow="About">
           From a clinical lab <em className="text-rose">to the money path.</em>
         </SectionHeading>
 
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
             <div className="flex items-center gap-4">
               <img
@@ -29,7 +29,7 @@ export function About() {
                 </p>
               </div>
             </div>
-            <div className="mt-7 space-y-4 text-[1.0625rem] leading-relaxed text-subtle">
+            <div className="mt-6 space-y-4 text-[1.0625rem] leading-relaxed text-subtle">
               <p>
                 I spent eleven years in operations at <span className="text-fg">Laboratório Furlan</span>, a clinical
                 diagnostics lab, and in 2019 started automating its data analysis. That turned into software: a
@@ -41,7 +41,7 @@ export function About() {
                 services for cross-border payment flows and liquidity operations.
               </p>
             </div>
-            <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-fg/[0.08] pt-6 text-sm sm:grid-cols-2">
+            <dl className="mt-7 grid grid-cols-1 gap-4 border-t border-fg/[0.08] pt-6 text-sm sm:grid-cols-2">
               <div>
                 <dt className="eyebrow text-[0.65rem] text-subtle">Based in</dt>
                 <dd className="mt-1.5 text-fg">
@@ -71,7 +71,7 @@ export function About() {
             <h3 className="eyebrow text-subtle">Journey</h3>
             <ol className="relative mt-6 space-y-0">
               {JOURNEY.map((role) => (
-                <li key={role.company} className="relative grid grid-cols-[1.5rem_1fr] gap-4 pb-9 last:pb-0">
+                <li key={role.company} className="relative grid grid-cols-[1.5rem_1fr] gap-4 pb-7 last:pb-0">
                   <span aria-hidden="true" className="relative flex justify-center">
                     <span
                       className={`relative z-10 mt-1.5 size-3 rounded-full ring-4 ring-night ${role.current ? 'bg-rose' : 'bg-hl-high'}`}
@@ -98,12 +98,12 @@ export function About() {
           </Reveal>
         </div>
 
-        <div className="mt-20 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           {PRINCIPLES.map((principle, i) => (
             <Reveal key={principle.title} delay={i * 0.06} className="h-full">
-              <div className="panel h-full rounded-[1.4rem] p-6">
+              <div className="panel h-full rounded-[1.4rem] p-5 sm:p-6">
                 <p className="font-mono text-xs text-rose tabular-nums">{String(i + 1).padStart(2, '0')}</p>
-                <h3 className="display mt-4 text-[1.5rem] leading-tight font-[400] text-fg">{principle.title}</h3>
+                <h3 className="display mt-3 text-[1.5rem] leading-tight font-[400] text-fg">{principle.title}</h3>
                 <p className="mt-3 text-[0.9375rem] leading-relaxed text-subtle">{principle.body}</p>
               </div>
             </Reveal>

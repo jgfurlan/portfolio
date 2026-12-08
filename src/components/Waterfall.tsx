@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import type { BridgeStep } from '../data/profile';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { formatBRL, formatPercent, formatSignedBRL } from '../lib/format';
+import { formatBRL, formatCompactBR, formatPercentBR, formatSignedBRL } from '../lib/format';
 
 const NOTES: Record<string, { short: string; note: string }> = {
   September: { short: 'Sep', note: 'Revenue of the previous month: the starting point.' },
@@ -57,11 +57,7 @@ function barPath(x: number, y0: number, y1: number, width: number): string {
   ].join(' ');
 }
 
-function compact(value: number): string {
-  const abs = Math.abs(value);
-  const text = abs >= 1000 ? `${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k` : String(abs);
-  return value < 0 ? `-${text}` : value > 0 ? `+${text}` : '0';
-}
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) {
   const [active, setActive] = useState<number | null>(null);
@@ -130,19 +126,26 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
               <span className="font-medium text-fg">Change of the month</span>
               <span className="font-mono text-fg tabular-nums">{formatSignedBRL(change)}</span>
               {first ? (
-                <span className="font-mono text-xs text-subtle tabular-nums">
-                  {change > 0 ? '+' : ''}
-                  {formatPercent(change / first.to)}
-                </span>
+                <span className="font-mono text-xs text-subtle tabular-nums">{formatPercentBR(change / first.to, true)}</span>
               ) : null}
             </p>
-            <p className="mt-0.5 text-xs text-subtle">Hover or focus a bar to see what it measures.</p>
+            <p className="mt-0.5 text-xs text-subtle">
+              <span className="hidden [@media(hover:hover)]:inline">Hover or focus a bar to see what it measures.</span>
+              <span className="[@media(hover:hover)]:hidden">Tap a bar to see what it measures.</span>
+            </p>
           </>
         )}
       </div>
 
       {view === 'chart' ? (
-        <div ref={plotRef} className="mt-3">
+        // One trigger for the whole plot, so every bar draws in sequence once the chart is in view.
+        <m.div
+          ref={plotRef}
+          className="mt-3"
+          initial={reduced ? false : 'hidden'}
+          whileInView={reduced ? undefined : 'shown'}
+          viewport={{ once: true, amount: 0.4 }}
+        >
           <svg
             viewBox={`0 0 ${W} ${H}`}
             width={W}
@@ -155,7 +158,7 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
               <g key={t} aria-hidden="true">
                 <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-fg/[0.07]" strokeWidth={1} />
                 <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={labelSize} className="fill-subtle font-mono">
-                  {t === 0 ? '0' : `${t / 1000}k`}
+                  {formatCompactBR(t)}
                 </text>
               </g>
             ))}
@@ -176,8 +179,16 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
                   tabIndex={0}
                   role="img"
                   aria-label={`${bar.step.label}: ${value}`}
-                  onPointerEnter={() => setActive(i)}
-                  onPointerLeave={() => setActive(null)}
+                  // A mouse previews on hover; a tap toggles, since touch fires leave right after the tap.
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setActive(i);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === 'mouse') setActive(null);
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.pointerType !== 'mouse') setActive((current) => (current === i ? null : i));
+                  }}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                   className="cursor-default outline-none [&:focus-visible>rect:first-child]:stroke-iris"
@@ -208,10 +219,10 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
                     d={barPath(x, y(bar.from), y(bar.to), barW)}
                     className={`${tone} transition-opacity duration-300`}
                     style={{ opacity: dim ? 0.4 : 1, transformBox: 'fill-box', transformOrigin: negative ? 'top' : 'bottom' }}
-                    initial={reduced ? false : { scaleY: 0 }}
-                    whileInView={{ scaleY: 1 }}
-                    viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-                    transition={{ duration: 0.9, delay: 0.08 * i, ease: [0.16, 1, 0.3, 1] }}
+                    variants={{
+                      hidden: { scaleY: 0 },
+                      shown: { scaleY: 1, transition: { duration: 0.9, delay: 0.08 * i, ease: EASE } },
+                    }}
                   />
                   <text
                     aria-hidden="true"
@@ -221,7 +232,7 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
                     fontSize={labelSize}
                     className={`fill-fg font-mono tabular-nums ${dim ? 'opacity-50' : ''}`}
                   >
-                    {isTotal ? `${Math.round(bar.step.value / 1000)}k` : compact(bar.step.value)}
+                    {formatCompactBR(bar.step.value, !isTotal)}
                   </text>
                 </g>
               );
@@ -266,7 +277,7 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
               Decrease (-)
             </li>
           </ul>
-        </div>
+        </m.div>
       ) : (
         <table className="mt-3 w-full text-left text-sm">
           <caption className="sr-only">Revenue bridge from September to October, synthetic BRL</caption>

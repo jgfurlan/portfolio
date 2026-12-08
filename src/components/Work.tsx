@@ -5,7 +5,7 @@ import { WorkIndex } from './WorkIndex';
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="relative py-24 sm:py-32">
+    <section id="work" aria-labelledby="work-title" className="relative py-14 sm:py-16">
       <div className="container-page">
         <SectionHeading
           id="work-title"
@@ -15,7 +15,7 @@ export function Work() {
           Work that has to be <em className="text-gradient pr-[0.06em]">right,</em> not just shipped.
         </SectionHeading>
         <WorkIndex />
-        <div className="mt-24 sm:mt-32">
+        <div className="mt-12 sm:mt-16">
           {CASE_STUDIES.map((study) => (
             <CaseStudySection key={study.id} study={study} />
           ))}

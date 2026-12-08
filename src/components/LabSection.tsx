@@ -1,6 +1,7 @@
 import { LAB, LAB_PIPELINE, SYNTHETIC_BRIDGE } from '../data/profile';
 import { useLightbox } from './lightbox-context';
 import { QualityMatrix } from './QualityMatrix';
+import { Highlights } from './ui/Highlights';
 import { Icon } from './ui/Icon';
 import { Reveal } from './ui/Reveal';
 import { SectionHeading } from './ui/SectionHeading';
@@ -26,7 +27,7 @@ function ReportCard() {
       <button
         type="button"
         onClick={() => lightbox.open([LAB_REPORT], 0)}
-        aria-label="Open the synthetic monthly report full screen"
+        aria-label="Read the page: the synthetic monthly report, full screen"
         className="group relative mt-5 flex flex-1 cursor-zoom-in items-start justify-center overflow-hidden rounded-xl bg-[radial-gradient(90%_70%_at_50%_0%,rgb(49_116_143/0.35),transparent_70%),var(--color-deep)] px-6 pt-7 ring-1 ring-fg/[0.06]"
         style={{ perspective: 1200 }}
       >
@@ -78,7 +79,12 @@ function Pipeline() {
 
 export function LabSection() {
   return (
-    <section id="lab" aria-labelledby="lab-title" className="relative isolate py-24 sm:py-32">
+    <section
+      id="lab"
+      aria-labelledby="lab-title"
+      className="relative isolate py-14 sm:py-16"
+      style={{ ['--accent' as string]: 'var(--color-foam)' }}
+    >
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_15%_10%,rgb(49_116_143/0.16),transparent_70%),radial-gradient(50%_40%_at_90%_60%,rgb(156_207_216/0.06),transparent_70%)]"
@@ -93,7 +99,7 @@ export function LabSection() {
           Laboratório Furlan, <em className="text-foam">reports that show their sources.</em>
         </SectionHeading>
 
-        <Reveal className="mt-10">
+        <Reveal className="mt-8">
           <p className="flex max-w-3xl items-start gap-3 rounded-2xl border border-gold/25 bg-gold/[0.06] px-4 py-3.5 text-sm leading-relaxed text-fg">
             <Icon name="lock" size={16} className="mt-0.5 shrink-0 text-gold" />
             <span>
@@ -128,19 +134,8 @@ export function LabSection() {
           </Reveal>
         </div>
 
-        <Reveal className="mt-14">
-          <h3 className="eyebrow text-subtle">What I built</h3>
-          <ol className="mt-5 grid gap-x-10 md:grid-cols-2">
-            {LAB.highlights.map((highlight, i) => (
-              <li
-                key={highlight}
-                className="grid grid-cols-[2.25rem_1fr] gap-3 border-t border-fg/[0.07] py-4 text-[0.9688rem] leading-relaxed text-fg/90"
-              >
-                <span className="pt-0.5 font-mono text-xs text-foam tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <span>{highlight}</span>
-              </li>
-            ))}
-          </ol>
+        <Reveal className="mt-9">
+          <Highlights items={LAB.highlights} columns={2} heading="h3" />
         </Reveal>
       </div>
     </section>

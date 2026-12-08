@@ -7,9 +7,7 @@ export function Footer() {
         <p suppressHydrationWarning>
           © {new Date().getFullYear()} {PROFILE.name}
         </p>
-        <p className="text-xs">
-          Built with React, Three.js and the Rosé Pine palette. Screens show synthetic or test data, with sensitive fields masked.
-        </p>
+        <p className="text-xs">Screens show synthetic or test data, with sensitive fields masked.</p>
         <a href="#top" className="link-underline self-start text-fg sm:self-auto">
           Back to top
         </a>

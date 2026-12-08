@@ -5,11 +5,24 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { PORTRAIT_SIZES } from '../components/Portrait';
 import { render as renderOnServer } from '../entry-server';
-import { CASE_STUDIES, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
+import { CASE_STUDIES, LAB, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
+import { pngSize, webpSize } from './image-size';
 
 // Vitest runs from the project root.
 const ROOT = process.cwd();
 const publicFile = (src: string) => resolve(ROOT, 'public', src.replace(/^\//, ''));
+const readIndex = () => new DOMParser().parseFromString(readFileSync(resolve(ROOT, 'index.html'), 'utf8'), 'text/html');
+
+/** The CSS rules the noscript block uses to reveal what the server rendered hidden. */
+function noscriptResets(): CSSStyleRule[] {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(readIndex().querySelector('noscript style')?.textContent ?? '');
+  return ([...sheet.cssRules] as CSSStyleRule[]).filter(
+    (rule) => rule.style.getPropertyValue('transform') === 'none' && rule.style.getPropertyPriority('transform') === 'important',
+  );
+}
+
+const serverPage = () => new DOMParser().parseFromString(`<div id="root">${renderOnServer()}</div>`, 'text/html');
 
 describe('page structure', () => {
   it('features every project the captain asked for', () => {
@@ -44,20 +57,87 @@ describe('page structure', () => {
 
 describe('without JavaScript', () => {
   it('reveals every revenue bridge bar that the server renders collapsed', () => {
-    const index = new DOMParser().parseFromString(readFileSync(resolve(ROOT, 'index.html'), 'utf8'), 'text/html');
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(index.querySelector('noscript style')?.textContent ?? '');
-    const resets = ([...sheet.cssRules] as CSSStyleRule[]).filter(
-      (rule) => rule.style.getPropertyValue('transform') === 'none' && rule.style.getPropertyPriority('transform') === 'important',
-    );
-
-    const page = new DOMParser().parseFromString(`<div id="root">${renderOnServer()}</div>`, 'text/html');
+    const resets = noscriptResets();
+    const page = serverPage();
     const bars = [...page.querySelectorAll<SVGPathElement>('[aria-label="Revenue bridge bars"] path')];
     expect(bars).toHaveLength(SYNTHETIC_BRIDGE.length);
     for (const bar of bars) {
       expect(bar.getAttribute('style')).toContain('scaleY(0)');
       expect(resets.some((rule) => bar.matches(rule.selectorText))).toBe(true);
     }
+  });
+
+  it('reveals nothing in the header that only makes sense once scripts run', () => {
+    const resets = noscriptResets();
+    const nav = serverPage().querySelector('nav[aria-label="Primary"]');
+    expect(nav).not.toBeNull();
+    for (const rule of resets) {
+      expect(nav?.querySelectorAll(rule.selectorText), rule.selectorText).toHaveLength(0);
+    }
+  });
+
+  it('keeps every highlight in the prerendered HTML, the extra ones in a closed disclosure', () => {
+    const page = serverPage();
+    for (const study of CASE_STUDIES) {
+      const article = page.getElementById(study.id);
+      expect(article, study.id).not.toBeNull();
+      const details = article?.querySelector('details');
+      expect(details?.hasAttribute('open') ?? false).toBe(false);
+      for (const [i, highlight] of study.highlights.entries()) {
+        const inDetails = details?.textContent?.includes(highlight) ?? false;
+        expect(article?.textContent, highlight).toContain(highlight);
+        expect(inDetails, `${study.id} #${i + 1}`).toBe(i >= 3);
+      }
+    }
+    for (const highlight of LAB.highlights) expect(page.getElementById('lab')?.textContent).toContain(highlight);
+  });
+});
+
+describe('work order and layout', () => {
+  it('leads with Payment integrity and DeCripto, then the Pop-Up System', () => {
+    render(<App />);
+    const articles = [...document.querySelectorAll('#work article[id]')].map((a) => a.id);
+    expect(articles.slice(0, 3)).toEqual(['payments', 'decripto', 'popups']);
+    expect(articles).toHaveLength(CASE_STUDIES.length);
+    const indexes = CASE_STUDIES.map((c) => c.index);
+    expect(indexes).toEqual(['01', '02', '03', '04', '05']);
+  });
+});
+
+describe('accessible names', () => {
+  it('start with the text a sighted user sees', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: `${PROFILE.shortName}, back to top` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Read the page/ })).toBeInTheDocument();
+    const fullScreen = screen.getAllByRole('button', { name: /^Full screen/ });
+    expect(fullScreen.length).toBe(CASE_STUDIES.filter((c) => c.screens.length > 0).length);
+  });
+});
+
+describe('sharing and search', () => {
+  it('points canonical, Open Graph, robots.txt and the sitemap at one absolute site URL', () => {
+    const index = readIndex();
+    const attr = (selector: string, name: string) => index.querySelector(selector)?.getAttribute(name) ?? '';
+    const site = attr('link[rel="canonical"]', 'href');
+    expect(site).toMatch(/^https:\/\/[^/]+\/(.+\/)?$/);
+    expect(attr('meta[property="og:url"]', 'content')).toBe(site);
+    expect(attr('meta[property="og:image"]', 'content')).toBe(`${site}og-image.png`);
+    expect(attr('meta[name="twitter:image"]', 'content')).toBe(`${site}og-image.png`);
+    expect(attr('meta[name="twitter:card"]', 'content')).toBe('summary_large_image');
+
+    const robots = readFileSync(publicFile('robots.txt'), 'utf8');
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots.match(/^Sitemap: (.+)$/m)?.[1]).toBe(`${site}sitemap.xml`);
+
+    const sitemap = new DOMParser().parseFromString(readFileSync(publicFile('sitemap.xml'), 'utf8'), 'application/xml');
+    expect([...sitemap.getElementsByTagName('loc')].map((loc) => loc.textContent)).toEqual([site]);
+  });
+
+  it('ships a 1200x630 PNG preview image with matching declared size', () => {
+    const index = readIndex();
+    expect(pngSize(publicFile('og-image.png'))).toEqual({ width: 1200, height: 630 });
+    expect(index.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('1200');
+    expect(index.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe('630');
   });
 });
 
@@ -74,15 +154,26 @@ describe('images', () => {
     }
   });
 
-  it('cover every screenshot listed in the case studies', () => {
+  it('cover every screenshot listed in the case studies, at the size they declare', () => {
     const screens = CASE_STUDIES.flatMap((c) => c.screens);
     expect(screens.length).toBeGreaterThanOrEqual(9);
     for (const s of screens) {
-      expect(existsSync(publicFile(s.src)), s.src).toBe(true);
+      expect(webpSize(publicFile(s.src)), s.src).toEqual({ width: s.width, height: s.height });
       expect(s.alt.length).toBeGreaterThan(20);
     }
     for (const c of CASE_STUDIES) {
       if (c.preview) expect(existsSync(publicFile(c.preview)), c.preview).toBe(true);
+    }
+  });
+
+  it('give every screenshot a 4:3 phone crop at about twice a phone display width', () => {
+    // A 320 to 360 px wide frame on a 2x screen needs 640 to 720 source pixels to stay sharp.
+    for (const s of CASE_STUDIES.flatMap((c) => c.screens)) {
+      const size = webpSize(publicFile(s.mobile.src));
+      expect(size, s.mobile.src).toEqual({ width: s.mobile.width, height: s.mobile.height });
+      expect(size.width).toBeGreaterThanOrEqual(640);
+      expect(size.width).toBeLessThanOrEqual(720);
+      expect(size.width * 3).toBe(size.height * 4);
     }
   });
 

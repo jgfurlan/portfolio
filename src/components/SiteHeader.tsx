@@ -2,6 +2,7 @@ import { AnimatePresence, m, useScroll, useSpring } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { NAV, PROFILE } from '../data/profile';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { useIsClient } from '../hooks/useIsClient';
 import { Icon } from './ui/Icon';
 
 const SECTION_IDS = NAV.map((item) => item.id);
@@ -12,6 +13,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const isClient = useIsClient();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 });
 
@@ -55,11 +57,14 @@ export function SiteHeader() {
           scrolled || open ? 'glass-nav' : 'border border-transparent'
         }`}
       >
-        <a href="#top" className="group flex items-center gap-2.5 rounded-full pr-3" aria-label={`${PROFILE.name}, back to top`}>
-          <span className="relative grid size-9 place-items-center rounded-full bg-overlay ring-1 ring-fg/10">
+        <a href="#top" className="group flex items-center gap-2.5 rounded-full pr-3">
+          <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-full bg-overlay ring-1 ring-fg/10">
             <span className="display text-[0.95rem] leading-none font-[520] tracking-[-0.04em] text-gradient">JF</span>
           </span>
-          <span className="hidden text-[0.9375rem] font-medium tracking-tight text-fg sm:inline">{PROFILE.shortName}</span>
+          <span className="text-[0.9375rem] font-medium tracking-tight text-fg">
+            {PROFILE.shortName}
+            <span className="sr-only">, back to top</span>
+          </span>
         </a>
 
         <ul className="ml-auto hidden items-center gap-0.5 md:flex">
@@ -107,18 +112,34 @@ export function SiteHeader() {
           <Icon name={open ? 'close' : 'menu'} size={18} />
         </button>
 
-        <m.span
-          aria-hidden="true"
-          className="absolute inset-x-6 -bottom-px h-px origin-left bg-gradient-to-r from-rose via-iris to-foam"
-          style={{ scaleX: progress, opacity: scrolled ? 0.9 : 0 }}
-        />
+        {/* Client only: the prerendered page has no scroll position to report. */}
+        {isClient ? (
+          <m.span
+            aria-hidden="true"
+            className="absolute inset-x-6 -bottom-px h-px origin-left bg-gradient-to-r from-rose via-iris to-foam"
+            style={{ scaleX: progress, opacity: scrolled ? 0.9 : 0 }}
+          />
+        ) : null}
       </nav>
 
       <AnimatePresence>
         {open ? (
           <m.div
+            key="scrim"
+            aria-hidden="true"
+            className="fixed inset-0 -z-10 bg-deep/70 backdrop-blur-md md:hidden"
+            onClick={() => setOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28 }}
+          />
+        ) : null}
+        {open ? (
+          <m.div
+            key="menu"
             id={menuId}
-            className="glass-nav mx-auto mt-2 max-w-[1180px] overflow-hidden rounded-3xl md:hidden"
+            className="menu-panel mx-auto mt-2 max-w-[1180px] overflow-hidden rounded-3xl md:hidden"
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}

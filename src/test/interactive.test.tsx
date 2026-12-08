@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdempotencyLab } from '../components/IdempotencyLab';
@@ -196,6 +196,33 @@ describe('Waterfall', () => {
     await user.click(screen.getByRole('button', { name: 'table' }));
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(SYNTHETIC_BRIDGE.length + 1);
-    expect(within(table).getAllByText('R$343,124').length).toBeGreaterThan(0);
+    // pt-BR currency: R$, a non-breaking space, and a dot for thousands.
+    expect(within(table).getAllByText(/^R\$\s343\.124$/).length).toBeGreaterThan(0);
+  });
+
+  it('shows a step on a tap and keeps it after the finger lifts, until tapped again', () => {
+    render(<Waterfall steps={SYNTHETIC_BRIDGE} />);
+    const volume = at(screen.getAllByRole('img'), 1);
+    const note = 'More exams of the same kinds, at last month’s mix and prices.';
+
+    fireEvent.pointerDown(volume, { pointerType: 'touch' });
+    expect(screen.getByText(note)).toBeInTheDocument();
+    // Touch fires pointerleave as soon as the finger lifts; the step must stay shown.
+    fireEvent.pointerLeave(volume, { pointerType: 'touch' });
+    expect(screen.getByText(note)).toBeInTheDocument();
+
+    fireEvent.pointerDown(volume, { pointerType: 'touch' });
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
+    expect(screen.getByText('Change of the month')).toBeInTheDocument();
+  });
+
+  it('previews a step while a mouse hovers it', () => {
+    render(<Waterfall steps={SYNTHETIC_BRIDGE} />);
+    const volume = at(screen.getAllByRole('img'), 1);
+    const note = 'More exams of the same kinds, at last month’s mix and prices.';
+    fireEvent.pointerEnter(volume, { pointerType: 'mouse' });
+    expect(screen.getByText(note)).toBeInTheDocument();
+    fireEvent.pointerLeave(volume, { pointerType: 'mouse' });
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
   });
 });

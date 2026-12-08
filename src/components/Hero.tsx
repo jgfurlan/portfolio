@@ -5,18 +5,31 @@ import { Icon } from './ui/Icon';
 
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:pt-40 lg:pb-24">
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-36 lg:pt-36 lg:pb-16">
       <HeroCanvas />
 
       <div className="container-page relative grid grid-cols-1 gap-x-10 lg:grid-cols-12 lg:grid-rows-[auto_auto]">
         <div className="lg:col-span-7 lg:row-start-1 lg:self-end">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-fg/[0.09] bg-overlay/60 py-1.5 pr-3.5 pl-2.5 text-[0.8125rem] backdrop-blur">
-            <span className="relative flex size-2">
+          <p className="inline-flex items-center gap-3 rounded-full border border-fg/[0.09] bg-overlay/60 py-1.5 pr-5 pl-1.5 text-[0.8125rem] backdrop-blur lg:gap-2.5 lg:pr-3.5 lg:pl-2.5">
+            {/* On phones the portrait sits below the fold, so a small avatar puts a face in the first screen. */}
+            <span className="relative shrink-0 lg:hidden">
+              <img
+                src={PROFILE.avatar.src}
+                width={PROFILE.avatar.width}
+                height={PROFILE.avatar.height}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-11 rounded-full object-cover ring-1 ring-fg/15"
+              />
+              <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-foam ring-2 ring-surface" />
+            </span>
+            <span className="relative hidden size-2 lg:flex">
               <span className="absolute inset-0 rounded-full bg-foam animate-pulse-dot" />
               <span className="relative size-2 rounded-full bg-foam" />
             </span>
-            <span className="text-subtle">
-              {PROFILE.role} <span className="text-fg">at {PROFILE.company}</span>
+            <span className="leading-snug text-subtle">
+              {PROFILE.role} <span className="block text-fg lg:inline">at {PROFILE.company}</span>
             </span>
           </p>
 

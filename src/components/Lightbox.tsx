@@ -1,15 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useIsClient } from '../hooks/useIsClient';
 import { LightboxContext, type LightboxApi, type LightboxItem } from './lightbox-context';
 import { Icon } from './ui/Icon';
 
@@ -19,17 +11,6 @@ interface OpenState {
 }
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
-
-const noopSubscribe = () => () => undefined;
-
-/** False during server rendering and hydration, true once on the client. */
-function useIsClient(): boolean {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-}
 
 export function LightboxProvider({ children }: { readonly children: ReactNode }) {
   const [state, setState] = useState<OpenState | null>(null);
@@ -173,11 +154,12 @@ function LightboxDialog({ state, onClose, onNavigate }: DialogProps) {
       </div>
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto overscroll-contain px-3 py-6 sm:px-8"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 py-6 sm:px-8"
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
       >
+        {/* Auto margins center a short image and fall back to zero for a tall one, so it scrolls from its top edge. */}
         <m.img
           key={item.src}
           src={item.src}
@@ -185,7 +167,7 @@ function LightboxDialog({ state, onClose, onNavigate }: DialogProps) {
           width={item.width}
           height={item.height}
           decoding="async"
-          className="mx-auto h-auto w-full rounded-xl border border-fg/[0.08] shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)]"
+          className="mx-auto my-auto h-auto w-full shrink-0 rounded-xl border border-fg/[0.08] shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)]"
           style={{ maxWidth: `min(${item.width}px, 100%)` }}
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}

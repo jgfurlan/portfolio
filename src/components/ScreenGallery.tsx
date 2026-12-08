@@ -1,6 +1,6 @@
 import { AnimatePresence, m, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useId, useState, type PointerEvent } from 'react';
-import type { Screen } from '../data/profile';
+import type { GlossaryEntry, Screen } from '../data/profile';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useRovingTabs } from '../hooks/useRovingTabs';
@@ -12,8 +12,11 @@ interface ScreenGalleryProps {
   readonly screens: readonly Screen[];
 }
 
-/** Wider than this ratio, a screen is letterboxed instead of cropped. */
+/** Wider than this ratio, a screen is letterboxed on larger screens instead of cropped. */
 const CONTAIN_ABOVE = 1.9;
+
+/** Below Tailwind's sm breakpoint, phones get the focal crop. */
+const MOBILE_CROP_MEDIA = '(max-width: 639px)';
 
 function toLightboxItems(screens: readonly Screen[]): LightboxItem[] {
   return screens.map((s) => ({
@@ -24,6 +27,30 @@ function toLightboxItems(screens: readonly Screen[]): LightboxItem[] {
     caption: s.caption,
     label: s.label,
   }));
+}
+
+function Glossary({ entries }: { readonly entries: readonly GlossaryEntry[] }) {
+  return (
+    <div className="mt-3 rounded-xl bg-deep/40 px-3.5 py-2.5 ring-1 ring-fg/[0.06]">
+      <p className="eyebrow text-[0.625rem] text-subtle">Screen text in English</p>
+      {/* Two aligned columns on phones, a flowing list where there is room. */}
+      <dl className="mt-1.5 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs leading-relaxed sm:flex sm:flex-wrap sm:gap-x-5">
+        {entries.map(([ptBR, en]) => (
+          <div key={ptBR} className="contents sm:flex sm:items-baseline sm:gap-x-1.5">
+            <dt lang="pt-BR" className="text-subtle">
+              {ptBR}
+            </dt>
+            <dd className="flex gap-1.5 text-fg/90">
+              <span aria-hidden="true" className="text-muted">
+                →
+              </span>
+              <span>{en}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 export function ScreenGallery({ title, screens }: ScreenGalleryProps) {
@@ -45,7 +72,11 @@ export function ScreenGallery({ title, screens }: ScreenGalleryProps) {
   if (!screen) return null;
   const multiple = screens.length > 1;
   const ratio = screen.width / screen.height;
-  const fit = ratio > CONTAIN_ABOVE ? 'object-contain object-center p-3 sm:p-5' : 'object-cover object-top';
+  const fit =
+    ratio > CONTAIN_ABOVE
+      ? 'object-cover object-top sm:object-contain sm:object-center sm:p-5'
+      : 'object-cover object-top';
+  const openFullScreen = () => lightbox.open(toLightboxItems(screens), selected);
 
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!tilt) return;
@@ -107,41 +138,51 @@ export function ScreenGallery({ title, screens }: ScreenGalleryProps) {
               <span className="size-2.5 rounded-full bg-hl-high" />
             </span>
             <span className="min-w-0 flex-1 truncate text-center font-mono text-[0.6875rem] text-subtle">{screen.chrome}</span>
-            <span aria-hidden="true" className="w-[2.6rem]" />
+            <button
+              type="button"
+              onClick={openFullScreen}
+              className="-my-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-overlay/70 px-2.5 py-1 text-xs text-fg ring-1 ring-fg/10 transition-colors hover:bg-overlay hover:ring-fg/20"
+            >
+              <Icon name="expand" size={12} />
+              Full screen
+              <span className="sr-only"> view of {screen.label}</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => lightbox.open(toLightboxItems(screens), selected)}
-            className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-deep"
-            aria-label={`Open ${screen.label} full screen`}
+          {/* A pointer shortcut to the full screen view; keyboard users have the button below. */}
+          <div
+            onClick={openFullScreen}
+            className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-deep sm:aspect-[16/10]"
           >
             <AnimatePresence initial={false}>
-              <m.img
+              <m.picture
                 key={screen.id}
-                src={screen.src}
-                alt={screen.alt}
-                width={screen.width}
-                height={screen.height}
-                loading="lazy"
-                decoding="async"
-                className={`absolute inset-0 h-full w-full ${fit} transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.015]`}
+                className="absolute inset-0"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.45 }}
-              />
+              >
+                <source
+                  media={MOBILE_CROP_MEDIA}
+                  srcSet={screen.mobile.src}
+                  width={screen.mobile.width}
+                  height={screen.mobile.height}
+                />
+                <img
+                  src={screen.src}
+                  alt={screen.alt}
+                  width={screen.width}
+                  height={screen.height}
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-full w-full ${fit} transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.015]`}
+                />
+              </m.picture>
             </AnimatePresence>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,transparent,rgb(19_17_29/0.85))]"
-            />
-            <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-night/80 px-3 py-1.5 text-xs text-fg ring-1 ring-fg/10 backdrop-blur transition-colors group-hover:bg-overlay">
-              <Icon name="expand" size={13} />
-              Full screen
-            </span>
-          </button>
+          </div>
         </m.div>
-        <div className="mt-4 flex items-start justify-between gap-6">
+
+        <div className="mt-3 flex items-start justify-between gap-6">
           <p className="text-sm leading-relaxed text-subtle">{screen.caption}</p>
           {multiple ? (
             <p className="shrink-0 font-mono text-xs text-subtle tabular-nums">
@@ -149,6 +190,7 @@ export function ScreenGallery({ title, screens }: ScreenGalleryProps) {
             </p>
           ) : null}
         </div>
+        {screen.glossary ? <Glossary entries={screen.glossary} /> : null}
       </div>
     </div>
   );
