@@ -179,14 +179,14 @@ export function Waterfall({ steps }: { readonly steps: readonly BridgeStep[] }) 
                   tabIndex={0}
                   role="img"
                   aria-label={`${bar.step.label}: ${value}`}
-                  // A mouse previews on hover; a tap toggles, since touch fires leave right after the tap.
+                  // A mouse previews on hover; a tap toggles on release, which a scroll gesture never reaches.
                   onPointerEnter={(event) => {
                     if (event.pointerType === 'mouse') setActive(i);
                   }}
                   onPointerLeave={(event) => {
                     if (event.pointerType === 'mouse') setActive(null);
                   }}
-                  onPointerDown={(event) => {
+                  onPointerUp={(event) => {
                     if (event.pointerType !== 'mouse') setActive((current) => (current === i ? null : i));
                   }}
                   onFocus={() => setActive(i)}

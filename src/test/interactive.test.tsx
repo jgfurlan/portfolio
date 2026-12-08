@@ -89,6 +89,30 @@ describe('ScreenGallery', () => {
   });
 });
 
+describe('Screen glossary', () => {
+  it('hides labels outside the phone crop below sm and keeps at least two on every screen', async () => {
+    const user = userEvent.setup();
+    const hiddenOnPhones = (label: string) => screen.getByText(label).parentElement?.classList.contains('hidden');
+    for (const study of CASE_STUDIES.filter((c) => c.screens.length > 0)) {
+      const view = render(
+        <LightboxProvider>
+          <ScreenGallery title={study.title} screens={study.screens} />
+        </LightboxProvider>,
+      );
+      for (const [i, shown] of study.screens.entries()) {
+        if (study.screens.length > 1) await user.click(at(screen.getAllByRole('tab'), i));
+        const pairs = [...view.container.querySelectorAll('dl > div')];
+        expect(pairs.filter((pair) => !pair.classList.contains('hidden')).length, shown.id).toBeGreaterThanOrEqual(2);
+        if (shown.id === 'popups-editor') {
+          expect(hiddenOnPhones('Simulador em tempo real')).toBe(true);
+          expect(hiddenOnPhones('Título do Pop-up')).toBe(false);
+        }
+      }
+      view.unmount();
+    }
+  });
+});
+
 describe('IdempotencyLab', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -206,13 +230,25 @@ describe('Waterfall', () => {
     const note = 'More exams of the same kinds, at last month’s mix and prices.';
 
     fireEvent.pointerDown(volume, { pointerType: 'touch' });
+    fireEvent.pointerUp(volume, { pointerType: 'touch' });
     expect(screen.getByText(note)).toBeInTheDocument();
     // Touch fires pointerleave as soon as the finger lifts; the step must stay shown.
     fireEvent.pointerLeave(volume, { pointerType: 'touch' });
     expect(screen.getByText(note)).toBeInTheDocument();
 
     fireEvent.pointerDown(volume, { pointerType: 'touch' });
+    fireEvent.pointerUp(volume, { pointerType: 'touch' });
     expect(screen.queryByText(note)).not.toBeInTheDocument();
+    expect(screen.getByText('Change of the month')).toBeInTheDocument();
+  });
+
+  it('selects nothing when a touch turns into a scroll', () => {
+    render(<Waterfall steps={SYNTHETIC_BRIDGE} />);
+    const volume = at(screen.getAllByRole('img'), 1);
+
+    fireEvent.pointerDown(volume, { pointerType: 'touch' });
+    fireEvent.pointerCancel(volume, { pointerType: 'touch' });
+    fireEvent.pointerLeave(volume, { pointerType: 'touch' });
     expect(screen.getByText('Change of the month')).toBeInTheDocument();
   });
 

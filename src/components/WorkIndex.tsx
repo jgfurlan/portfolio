@@ -1,6 +1,7 @@
 import { AnimatePresence, m, useMotionValue, useSpring } from 'motion/react';
 import { useRef, useState, type PointerEvent } from 'react';
 import { CASE_STUDIES, LAB } from '../data/profile';
+import { asset } from '../lib/asset';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ACCENT_VAR } from './accent';
@@ -43,7 +44,7 @@ const ROWS: readonly Row[] = [
     context: 'Data & BI',
     period: '2019 to now',
     accent: 'foam',
-    preview: '/images/work/lab-report-synthetic.webp',
+    preview: asset('/images/work/lab-report-synthetic.webp'),
   },
 ];
 

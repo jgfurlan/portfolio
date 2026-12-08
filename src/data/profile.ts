@@ -2,6 +2,8 @@
 // merged pull requests, or repository READMEs. Numbers shown in charts are
 // synthetic and labeled as such where they appear.
 
+import { asset } from '../lib/asset';
+
 export const PROFILE = {
   name: 'João Gabriel Furlan',
   shortName: 'João Furlan',
@@ -15,14 +17,14 @@ export const PROFILE = {
   linkedin: 'https://www.linkedin.com/in/jgfurlan/',
   github: 'https://github.com/jgfurlan',
   portrait: {
-    src: '/images/joao-furlan-600.webp',
-    srcSet: '/images/joao-furlan-384.webp 384w, /images/joao-furlan-600.webp 600w',
+    src: asset('/images/joao-furlan-600.webp'),
+    srcSet: `${asset('/images/joao-furlan-384.webp')} 384w, ${asset('/images/joao-furlan-600.webp')} 600w`,
     width: 600,
     height: 750,
     alt: 'Portrait of João Gabriel Furlan standing in front of the Laboratório Furlan building',
   },
   avatar: {
-    src: '/images/joao-furlan-avatar.webp',
+    src: asset('/images/joao-furlan-avatar.webp'),
     width: 144,
     height: 144,
   },
@@ -62,7 +64,7 @@ export interface ScreenCrop {
 }
 
 /** A pt-BR label visible on a screen and its English meaning. */
-export type GlossaryEntry = readonly [ptBR: string, en: string];
+export type GlossaryEntry = readonly [ptBR: string, en: string, scope?: 'wide'];
 
 export interface Screen {
   readonly id: string;
@@ -101,7 +103,7 @@ export interface CaseStudy {
 }
 
 const crop = (name: string, width = 696, height = 522): ScreenCrop => ({
-  src: `/images/work/${name}-m.webp`,
+  src: asset(`/images/work/${name}-m.webp`),
   width,
   height,
 });
@@ -151,24 +153,24 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     stack: ['TypeScript', 'Fastify', 'Prisma', 'PostgreSQL', 'BullMQ', 'Redis', 'decimal.js', 'ExcelJS', 'React'],
     visual: 'gallery',
     accent: 'iris',
-    preview: '/images/work/decripto-preview.webp',
+    preview: asset('/images/work/decripto-preview.webp'),
     screens: [
       {
         id: 'decripto-preview',
         label: 'Closed-month preview',
         caption: 'Preview of a closed month: operations by type, scope exclusions and issues by severity. Synthetic data from a mock API.',
-        src: '/images/work/decripto-preview.webp',
+        src: asset('/images/work/decripto-preview.webp'),
         width: 920,
         height: 1180,
         alt: 'DeCripto admin screen with layout, year and month selectors, a summary of operations by type and a table of issues with masked customer IDs, filled with synthetic data',
         chrome: 'admin / control / decripto',
         mobile: crop('decripto-preview'),
         glossary: [
-          ['Gerar prévia', 'Generate preview'],
+          ['Gerar prévia', 'Generate preview', 'wide'],
           ['Operações por tipo', 'Operations by type'],
           ['Pendências', 'Issues'],
           ['cadastro de estrangeiro', 'foreign-customer registration'],
-          ['Baixar XLSX (conferência)', 'Download the reconciliation XLSX'],
+          ['Baixar XLSX (conferência)', 'Download the reconciliation XLSX', 'wide'],
         ],
       },
     ],
@@ -194,35 +196,37 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     stack: ['TypeScript', 'Fastify', 'Prisma', 'PostgreSQL', 'Redis', 'React', 'TanStack Query', 'Ajv', 'Zod'],
     visual: 'gallery',
     accent: 'rose',
-    preview: '/images/work/popups-preview.webp',
+    preview: asset('/images/work/popups-preview.webp'),
     screens: [
       {
         id: 'popups-editor',
         label: 'Editor',
         caption: 'Composer with four locales, one-click translation drafts and the live mobile simulator.',
-        src: '/images/work/popups-editor.webp',
+        src: asset('/images/work/popups-editor.webp'),
         width: 856,
         height: 1740,
         alt: 'Pop-up editor in the Hubib admin panel showing type selection, the four locale tabs and a live mobile simulator',
         chrome: 'admin / pop-ups / new',
         mobile: crop('popups-editor'),
         glossary: [
-          ['Tipo de Pop-up', 'Pop-up type'],
+          ['Tipo de Pop-up', 'Pop-up type', 'wide'],
           ['Idiomas & Traduções', 'Languages and translations'],
-          ['Traduzir idiomas', 'Translate languages'],
-          ['Simulador em tempo real', 'Live simulator'],
+          ['Título do Pop-up', 'Pop-up title'],
+          ['Mensagem / Descrição', 'Message and description'],
+          ['Traduzir idiomas', 'Translate languages', 'wide'],
+          ['Simulador em tempo real', 'Live simulator', 'wide'],
         ],
       },
       {
         id: 'popups-preview',
         label: 'Preview',
         caption: 'Desktop preview with locale switcher and the delivery settings the server enforces.',
-        src: '/images/work/popups-preview.webp',
+        src: asset('/images/work/popups-preview.webp'),
         width: 1152,
         height: 784,
         alt: 'Pop-up preview modal with desktop simulator, locale switcher and delivery settings; engagement numbers are blurred',
         chrome: 'admin / pop-ups / preview',
-        mobile: crop('popups-preview', 672, 504),
+        mobile: crop('popups-preview', 660, 495),
         glossary: [
           ['Configurações da notificação', 'Notification settings'],
           ['Prioridade de fila', 'Queue priority'],
@@ -234,14 +238,14 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         id: 'popups-calendar',
         label: 'Lineup',
         caption: 'Monthly lineup: every day shows what is live and what is queued behind it.',
-        src: '/images/work/popups-calendar.webp',
+        src: asset('/images/work/popups-calendar.webp'),
         width: 856,
         height: 662,
         alt: 'Monthly pop-up lineup calendar showing active and queued pop-ups per day',
         chrome: 'admin / pop-ups / calendar',
         mobile: crop('popups-calendar'),
         glossary: [
-          ['Agenda mensal', 'Monthly schedule'],
+          ['Agenda mensal', 'Monthly schedule', 'wide'],
           ['ativo', 'live'],
           ['em fila', 'queued'],
           ['Livre', 'Free'],
@@ -289,30 +293,31 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     stack: ['TypeScript', 'React', 'TanStack Query', 'react-i18next', 'Fastify', 'Prisma', 'PostgreSQL'],
     visual: 'gallery',
     accent: 'gold',
-    preview: '/images/work/backoffice-cards.webp',
+    preview: asset('/images/work/backoffice-cards.webp'),
     screens: [
       {
         id: 'backoffice-cards',
         label: 'Card sales',
         caption: 'Units sold per tier and month, with value and average ticket. Synthetic end-to-end data.',
-        src: '/images/work/backoffice-cards.webp',
+        src: asset('/images/work/backoffice-cards.webp'),
         width: 936,
         height: 1028,
         alt: 'Card sales panel with stacked bars of units sold per tier and month and a sortable table by tier, filled with synthetic data',
         chrome: 'admin / dashboard / cards',
         mobile: crop('backoffice-cards'),
         glossary: [
-          ['Vendas de Cartões', 'Card sales'],
-          ['Unidades vendidas por nível e mês', 'Units sold per tier and month'],
+          ['Vendas de Cartões', 'Card sales', 'wide'],
+          ['Unidades vendidas por nível e mês', 'Units sold per tier and month', 'wide'],
           ['Ticket médio', 'Average ticket'],
-          ['Origem do saldo', 'Balance source'],
+          ['Vendas por nível', 'Sales per tier'],
+          ['Origem do saldo', 'Balance source', 'wide'],
         ],
       },
       {
         id: 'backoffice-funnel',
         label: 'Funnel & expiring',
         caption: 'Tier upgrade funnel with median days, and cards expiring in the next 90 days.',
-        src: '/images/work/backoffice-funnel.webp',
+        src: asset('/images/work/backoffice-funnel.webp'),
         width: 936,
         height: 570,
         alt: 'Tier upgrade funnel and cards expiring in 0 to 30, 31 to 60 and 61 to 90 days, filled with synthetic data',
@@ -329,7 +334,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         id: 'shop-admin-today',
         label: 'Shop: Today',
         caption: 'Hubib Shop operations: decisions resolved without leaving the queue. Local end-to-end data.',
-        src: '/images/work/shop-admin-today.webp',
+        src: asset('/images/work/shop-admin-today.webp'),
         width: 1440,
         height: 900,
         alt: 'Hubib Shop admin Today screen with decision queue, weekly volume and monthly order funnel, filled with local test data',
@@ -347,7 +352,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         id: 'shop-admin-permissions',
         label: 'Shop: Permissions',
         caption: 'Permission matrix per role: what each profile can see and do.',
-        src: '/images/work/shop-admin-permissions.webp',
+        src: asset('/images/work/shop-admin-permissions.webp'),
         width: 1234,
         height: 790,
         alt: 'Hubib Shop admin settings with a permissions-by-role table listing each permission and what it allows',
@@ -363,7 +368,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         id: 'shop-admin-disputes',
         label: 'Shop: Disputes',
         caption: 'Dispute report: why disputes happen, how long they take, and what was decided but not executed.',
-        src: '/images/work/shop-admin-disputes.webp',
+        src: asset('/images/work/shop-admin-disputes.webp'),
         width: 1688,
         height: 760,
         alt: 'Hubib Shop dispute report with counters for open, decided and paid disputes, on an empty local database',
@@ -372,9 +377,9 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         glossary: [
           ['Disputas', 'Disputes'],
           ['Decididas sem execução', 'Decided, not executed'],
-          ['Silêncio do cliente', 'Customer silence'],
+          ['Silêncio do cliente', 'Customer silence', 'wide'],
           ['Pago ao comprador', 'Paid to the buyer'],
-          ['Desfechos', 'Outcomes'],
+          ['Desfechos', 'Outcomes', 'wide'],
         ],
       },
     ],

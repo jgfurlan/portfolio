@@ -1,4 +1,5 @@
 import { LAB, LAB_PIPELINE, SYNTHETIC_BRIDGE } from '../data/profile';
+import { asset } from '../lib/asset';
 import { useLightbox } from './lightbox-context';
 import { QualityMatrix } from './QualityMatrix';
 import { Highlights } from './ui/Highlights';
@@ -8,7 +9,7 @@ import { SectionHeading } from './ui/SectionHeading';
 import { Waterfall } from './Waterfall';
 
 const LAB_REPORT = {
-  src: '/images/work/lab-report-synthetic.webp',
+  src: asset('/images/work/lab-report-synthetic.webp'),
   width: 1240,
   height: 1500,
   alt: 'First page of the monthly revenue report for Laboratório Furlan, rendered by the real pipeline from a synthetic dataset: the month total, the bridge from the previous month and the top payers, all with synthetic names and values',

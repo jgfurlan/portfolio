@@ -35,8 +35,8 @@ function Glossary({ entries }: { readonly entries: readonly GlossaryEntry[] }) {
       <p className="eyebrow text-[0.625rem] text-subtle">Screen text in English</p>
       {/* Two aligned columns on phones, a flowing list where there is room. */}
       <dl className="mt-1.5 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs leading-relaxed sm:flex sm:flex-wrap sm:gap-x-5">
-        {entries.map(([ptBR, en]) => (
-          <div key={ptBR} className="contents sm:flex sm:items-baseline sm:gap-x-1.5">
+        {entries.map(([ptBR, en, scope]) => (
+          <div key={ptBR} className={`${scope === 'wide' ? 'hidden' : 'contents'} sm:flex sm:items-baseline sm:gap-x-1.5`}>
             <dt lang="pt-BR" className="text-subtle">
               {ptBR}
             </dt>
@@ -148,7 +148,7 @@ export function ScreenGallery({ title, screens }: ScreenGalleryProps) {
               <span className="sr-only"> view of {screen.label}</span>
             </button>
           </div>
-          {/* A pointer shortcut to the full screen view; keyboard users have the button below. */}
+          {/* A pointer shortcut to the full screen view; keyboard users have the button in the window bar above. */}
           <div
             onClick={openFullScreen}
             className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-deep sm:aspect-[16/10]"

@@ -1,4 +1,5 @@
 import { EDUCATION, JOURNEY, PRINCIPLES, PROFILE } from '../data/profile';
+import { asset } from '../lib/asset';
 import { Reveal } from './ui/Reveal';
 import { SectionHeading } from './ui/SectionHeading';
 
@@ -14,7 +15,7 @@ export function About() {
           <Reveal className="lg:col-span-5">
             <div className="flex items-center gap-4">
               <img
-                src="/images/joao-furlan-384.webp"
+                src={asset('/images/joao-furlan-384.webp')}
                 alt=""
                 width={384}
                 height={480}

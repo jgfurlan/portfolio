@@ -10,7 +10,7 @@ import { pngSize, webpSize } from './image-size';
 
 // Vitest runs from the project root.
 const ROOT = process.cwd();
-const publicFile = (src: string) => resolve(ROOT, 'public', src.replace(/^\//, ''));
+const publicFile = (src: string) => resolve(ROOT, 'public', src.replace(import.meta.env.BASE_URL, ''));
 const readIndex = () => new DOMParser().parseFromString(readFileSync(resolve(ROOT, 'index.html'), 'utf8'), 'text/html');
 
 /** The CSS rules the noscript block uses to reveal what the server rendered hidden. */
