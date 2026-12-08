@@ -3,10 +3,11 @@ import { Icon } from './Icon';
 interface HighlightsProps {
   readonly items: readonly string[];
   readonly columns?: 1 | 2;
-  readonly visible?: number;
   /** The heading level under the enclosing section: h4 inside a case study, h3 under a section. */
   readonly heading?: 'h3' | 'h4';
 }
+
+const VISIBLE = 3;
 
 const number = (i: number) => String(i + 1).padStart(2, '0');
 
@@ -23,9 +24,9 @@ function Item({ text, index }: { readonly text: string; readonly index: number }
  * "What I built": the first few points stay visible and the rest sit in a native
  * disclosure, so they are still in the prerendered HTML and in search results.
  */
-export function Highlights({ items, columns = 1, visible = 3, heading: Heading = 'h4' }: HighlightsProps) {
-  const shown = items.slice(0, visible);
-  const more = items.slice(visible);
+export function Highlights({ items, columns = 1, heading: Heading = 'h4' }: HighlightsProps) {
+  const shown = items.slice(0, VISIBLE);
+  const more = items.slice(VISIBLE);
   const grid = columns === 2 ? 'grid gap-x-10 md:grid-cols-2' : '';
   return (
     <>
@@ -48,9 +49,9 @@ export function Highlights({ items, columns = 1, visible = 3, heading: Heading =
             </span>
             <span className="hidden group-open/more:inline">Fewer details</span>
           </summary>
-          <ol start={visible + 1} className={grid}>
+          <ol start={VISIBLE + 1} className={grid}>
             {more.map((text, i) => (
-              <Item key={text} text={text} index={visible + i} />
+              <Item key={text} text={text} index={VISIBLE + i} />
             ))}
           </ol>
         </details>

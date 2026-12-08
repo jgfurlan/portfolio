@@ -16,6 +16,8 @@ export const PROFILE = {
   email: 'joaogfurlan@hotmail.co.uk',
   linkedin: 'https://www.linkedin.com/in/jgfurlan/',
   github: 'https://github.com/jgfurlan',
+  /** The current resume, served from public/ under the site's base path. */
+  resume: asset('/Joao_Gabriel_Furlan_Resume.pdf'),
   portrait: {
     src: asset('/images/joao-furlan-600.webp'),
     srcSet: `${asset('/images/joao-furlan-384.webp')} 384w, ${asset('/images/joao-furlan-600.webp')} 600w`,

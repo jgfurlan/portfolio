@@ -44,6 +44,12 @@ rules to the rendered page, attributes included.
   report image uses Rosé Pine Dawn with the page's fonts, and every BRL figure on
   the page follows pt-BR conventions (`R$ 91.991`, `12.722`).
 
+## Resume
+
+`public/Joao_Gabriel_Furlan_Resume.pdf` is the current resume. The hero and the
+contact section link to it under the site's base path and open it in a new tab. To
+update it, replace that file and keep its name.
+
 ## Site URL and sharing
 
 The canonical URL, the Open Graph and Twitter tags in `index.html`,
@@ -52,8 +58,9 @@ The canonical URL, the Open Graph and Twitter tags in `index.html`,
 custom domain is chosen, change it in those three files. `public/og-image.png` is
 the 1200x630 link preview.
 
-The build reads `BASE_PATH` (default `/`) as the path the site is served from. A
-GitHub Pages project site needs `BASE_PATH=/portfolio/ pnpm build`; there,
+The build reads `BASE_PATH` (default `/`) as the path the site is served from, with
+or without its trailing slash. A GitHub Pages project site needs
+`BASE_PATH=/portfolio pnpm build`; there,
 crawlers read `robots.txt` only from the host root, so the copy under
 `/portfolio/` has no effect. The hosting target and any custom domain are still to
 be decided.

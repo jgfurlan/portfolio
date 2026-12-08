@@ -2,8 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+/**
+ * The path the site is served from. Vite keeps BASE_URL exactly as given, and asset()
+ * appends file paths to it, so a value without its trailing slash (the form GitHub's
+ * configure-pages action outputs, such as /portfolio) gets one here.
+ */
+const base = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
+
 export default defineConfig({
-  base: process.env.BASE_PATH ?? '/',
+  base,
   plugins: [react(), tailwindcss()],
   build: {
     target: 'es2022',

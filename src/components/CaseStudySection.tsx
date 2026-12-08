@@ -6,12 +6,12 @@ import { ScreenGallery } from './ScreenGallery';
 import { Highlights } from './ui/Highlights';
 import { Reveal } from './ui/Reveal';
 
-function Visual({ study, wide }: { readonly study: CaseStudy; readonly wide: boolean }) {
+function Visual({ study }: { readonly study: CaseStudy }) {
   switch (study.visual) {
     case 'pulso':
       return <PulsoEdition />;
     case 'payments':
-      return <IdempotencyLab wide={wide} />;
+      return <IdempotencyLab />;
     default:
       return <ScreenGallery title={study.title} screens={study.screens} />;
   }
@@ -81,7 +81,7 @@ function SplitLayout({ study, titleId }: { readonly study: CaseStudy; readonly t
       <div className="contents lg:col-span-7 lg:block">
         <div className="contents lg:sticky lg:top-28 lg:block">
           <Reveal className="order-2" y={36}>
-            <Visual study={study} wide={false} />
+            <Visual study={study} />
           </Reveal>
         </div>
       </div>
@@ -103,7 +103,7 @@ function WideLayout({ study, titleId }: { readonly study: CaseStudy; readonly ti
         </div>
       </Reveal>
       <Reveal className="order-2 lg:order-3 lg:col-span-12" y={36}>
-        <Visual study={study} wide />
+        <Visual study={study} />
       </Reveal>
       <Reveal className="order-4 lg:col-span-12">
         <Highlights items={study.highlights} columns={2} />

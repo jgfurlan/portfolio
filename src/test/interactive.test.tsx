@@ -143,12 +143,47 @@ describe('IdempotencyLab', () => {
     expect(await within(panel).findByText('1 row', undefined, { timeout: 4000 })).toBeInTheDocument();
   });
 
+  it('replays the flow from step 0 when motion is allowed', async () => {
+    const observers: IntersectionObserverCallback[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const user = userEvent.setup();
+    render(<IdempotencyLab />);
+    const panel = screen.getByRole('tabpanel');
+    act(() => {
+      for (const notify of observers) {
+        notify([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      }
+    });
+    expect(await within(panel).findByText('1 row', undefined, { timeout: 4000 })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Replay' }));
+    expect(within(panel).getByText('0 rows')).toBeInTheDocument();
+    expect(await within(panel).findByText('1 row', undefined, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('offers no Replay where IntersectionObserver is missing, only the finished flow', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    render(<IdempotencyLab />);
+    expect(screen.getByRole('tabpanel').querySelector('[aria-live]')).not.toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: 'Replay' })).not.toBeInTheDocument();
+  });
+
   it('shows the finished flow straight away with reduced motion', () => {
     setReducedMotion(true);
     render(<IdempotencyLab />);
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByText('1 row')).toBeInTheDocument();
     expect(panel.querySelector('[aria-live]')).not.toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: 'Replay' })).not.toBeInTheDocument();
   });
 
   it('answers a retry after a timeout with 409 and keeps a single pending payout', async () => {
