@@ -44,6 +44,12 @@ rules to the rendered page, attributes included.
   report image uses Rosé Pine Dawn with the page's fonts, and every BRL figure on
   the page follows pt-BR conventions (`R$ 91.991`, `12.722`).
 
+## Resume
+
+`public/Joao_Gabriel_Furlan_Resume.pdf` is the current resume. The hero and the
+contact section link to it under the site's base path and open it in a new tab. To
+update it, replace that file and keep its name.
+
 ## Site URL and sharing
 
 The canonical URL, the Open Graph and Twitter tags in `index.html`,

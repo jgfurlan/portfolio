@@ -46,11 +46,27 @@ describe('page structure', () => {
     }
   });
 
-  it('opens external links safely', () => {
+  it('opens new tabs safely, only for https pages or files the site ships', () => {
     const { container } = render(<App />);
     for (const link of container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')) {
-      expect(link.rel).toContain('noreferrer');
-      expect(link.href.startsWith('https://')).toBe(true);
+      const href = link.getAttribute('href') ?? '';
+      expect(link.rel, href).toContain('noreferrer');
+      if (!href.startsWith('https://')) expect(existsSync(publicFile(href)), href).toBe(true);
+    }
+  });
+});
+
+describe('resume', () => {
+  it('offers the PDF in the hero and in contact, from a PDF file the site ships', () => {
+    const links = [...serverPage().querySelectorAll<HTMLAnchorElement>('a')].filter(
+      (a) => a.textContent?.trim() === 'Resume (PDF)',
+    );
+    expect(links.map((a) => a.closest('section')?.id)).toEqual(['top', 'contact']);
+    for (const link of links) {
+      const href = link.getAttribute('href') ?? '';
+      expect(href.startsWith(import.meta.env.BASE_URL)).toBe(true);
+      expect(link.getAttribute('type')).toBe('application/pdf');
+      expect(readFileSync(publicFile(href)).subarray(0, 5).toString('latin1')).toBe('%PDF-');
     }
   });
 });

@@ -49,10 +49,20 @@ export function Hero() {
           <div className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
             <a
               href="#work"
-              className="group col-span-2 inline-flex items-center justify-center gap-2 rounded-full bg-rose px-5 py-3 text-[0.9375rem] font-medium text-night shadow-[0_10px_40px_-12px_rgb(235_188_186/0.55)] transition-[transform,background-color] duration-300 hover:bg-[#f1cdcb] active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-rose px-4 py-3 text-[0.9375rem] font-medium whitespace-nowrap text-night shadow-[0_10px_40px_-12px_rgb(235_188_186/0.55)] transition-[transform,background-color] duration-300 hover:bg-[#f1cdcb] active:scale-[0.98] sm:px-5"
             >
               See the work
               <Icon name="arrow-down" size={16} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+            </a>
+            <a
+              href={PROFILE.resume}
+              target="_blank"
+              rel="noreferrer"
+              type="application/pdf"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-fg/12 bg-overlay/50 px-4 py-3 text-[0.9375rem] whitespace-nowrap text-fg backdrop-blur transition-colors duration-300 hover:border-fg/25 hover:bg-overlay sm:px-5"
+            >
+              <Icon name="file" size={17} />
+              Resume (PDF)
             </a>
             <a
               href={PROFILE.linkedin}

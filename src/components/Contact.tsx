@@ -65,7 +65,17 @@ export function Contact() {
             {copied === 'copied' ? 'Email address copied to the clipboard.' : copied === 'failed' ? 'Copy failed. Select the address instead.' : ''}
           </p>
 
-          <div className="mt-8 flex items-center justify-center gap-6 text-sm">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
+            <a
+              href={PROFILE.resume}
+              target="_blank"
+              rel="noreferrer"
+              type="application/pdf"
+              className="inline-flex items-center gap-2 text-subtle transition-colors hover:text-fg"
+            >
+              <Icon name="file" size={17} />
+              Resume (PDF)
+            </a>
             <a
               href={PROFILE.linkedin}
               target="_blank"
