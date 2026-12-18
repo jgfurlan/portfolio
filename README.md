@@ -50,6 +50,13 @@ rules to the rendered page, attributes included.
 contact section link to it under the site's base path and open it in a new tab. To
 update it, replace that file and keep its name.
 
+## Hosting
+
+The site is served by GitHub Pages at `https://jgfurlan.github.io/portfolio/`. The
+workflow in `.github/workflows/deploy.yml` runs `pnpm verify` with the base path
+that `configure-pages` reports and publishes `dist` on every push to `main`. The
+repository's Pages source must be set to GitHub Actions.
+
 ## Site URL and sharing
 
 The canonical URL, the Open Graph and Twitter tags in `index.html`,
@@ -62,8 +69,8 @@ The build reads `BASE_PATH` (default `/`) as the path the site is served from, w
 or without its trailing slash. A GitHub Pages project site needs
 `BASE_PATH=/portfolio pnpm build`; there,
 crawlers read `robots.txt` only from the host root, so the copy under
-`/portfolio/` has no effect. The hosting target and any custom domain are still to
-be decided.
+`/portfolio/` has no effect. For a custom domain, change the three files above and
+the base path.
 
 ## Motion and performance
 
