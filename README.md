@@ -57,6 +57,11 @@ workflow in `.github/workflows/deploy.yml` runs `pnpm verify` with the base path
 that `configure-pages` reports and publishes `dist` on every push to `main`. The
 repository's Pages source must be set to GitHub Actions.
 
+Setup versus routine: the first deploy is triggered by a push to the temporary
+`inf/` branch listed in the workflow, because `workflow_dispatch` only works for a
+workflow that already exists on `main`. After that, every push to `main` deploys, and
+the branch entry can be removed.
+
 ## Site URL and sharing
 
 The canonical URL, the Open Graph and Twitter tags in `index.html`,

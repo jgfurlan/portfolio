@@ -2,13 +2,14 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # The inf/ branch exists only to prove the first deploy: workflow_dispatch is
+    # accepted only for a workflow already on the default branch, so a push is the
+    # one trigger a not-yet-merged workflow can have. Drop it after the first deploy.
+    branches: [main, inf/por-o-site-do-portfolio-no-ar-824e]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; a newer push replaces a queued one but never cancels a running deploy.
 concurrency:
@@ -18,6 +19,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -40,6 +44,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
