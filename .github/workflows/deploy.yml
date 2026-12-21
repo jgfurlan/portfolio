@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     # workflow_dispatch is accepted only for a workflow already on the default branch.
-    branches: [main, inf/por-o-site-do-portfolio-no-ar-824e]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
