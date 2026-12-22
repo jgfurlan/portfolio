@@ -27,7 +27,7 @@ function Card({ item }: { readonly item: OpenSourceItem }) {
       <div className="flex items-center justify-between gap-3">
         <span className="font-mono text-xs text-subtle">{item.repo}</span>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.6875rem] ring-1 ${
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[0.6875rem] ring-1 ${
             merged ? 'bg-iris/12 text-iris ring-iris/30' : 'bg-foam/10 text-foam ring-foam/25'
           }`}
         >
@@ -82,7 +82,7 @@ export function OpenSource() {
         <SectionHeading
           id="oss-title"
           eyebrow="Open source"
-          lede="Two Rust pull requests merged into Warp, each closing an open issue, and a public Rust tool that lets agents drive the Gemini web app."
+          lede="Two Rust pull requests merged into Warp, each closing an open issue, and a public Rust tool that lets agents drive the Gemini web app, plus a FIAP finance app in Java."
         >
           Merged upstream, <em className="text-iris">in Rust.</em>
         </SectionHeading>
