@@ -55,7 +55,7 @@ export const HERO_STATS: readonly HeroStat[] = [
   { value: '4', label: 'locales shipped', detail: 'pt-BR, en-US, es-ES and fr-FR with fallback chains' },
   { value: '6×', label: 'editions a day', detail: 'Pulso posts to leadership every four hours' },
   { value: '2', label: 'merged Warp PRs', detail: 'Rust contributions to warpdotdev/warp' },
-  { value: '11', label: 'years at the lab', detail: 'Operations at Laboratório Furlan, data work since 2019' },
+  { value: '11', label: 'years in lab operations', detail: 'Laboratório Furlan 2012 to 2023, data and automation since Oct 2019' },
 ];
 
 /** A focal crop of a screen at twice the phone display width, so its text stays legible. */
@@ -521,7 +521,7 @@ export const OPEN_SOURCE: readonly OpenSourceItem[] = [
       'Money as BigDecimal and NUMBER(15,2), rounded half-even',
       'Versioned schema that the API validates on startup',
       'Session login, and each user reads only their own data',
-      'JUnit and MockMvc against a real Oracle in CI, plus Playwright and axe',
+      'JUnit and MockMvc against a real Oracle in CI; Playwright and axe tests are in the repository but not run in CI',
       'Implemented by coding agents under my direction',
     ],
   },

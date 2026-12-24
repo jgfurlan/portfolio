@@ -235,6 +235,30 @@ describe('verified facts', () => {
     expect(within(section).getByText('Implemented by coding agents under my direction')).toBeInTheDocument();
   });
 
+  it('counts engineering from Aug 2026 and data work from Oct 2019, never as 7+ years (captain, anos_cv = separado)', () => {
+    render(<App />);
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/\b[0-9]+\+?\s*years/i);
+    expect(text).toContain('software engineer since August 2026');
+    expect(text).toContain('since October 2019');
+  });
+
+  it('names no skill the facts bank does not confirm (cv-verdade UNSUPPORTED list)', () => {
+    render(<App />);
+    const text = document.body.textContent ?? '';
+    for (const skill of ['Kubernetes', 'Terraform', 'LangGraph', 'Vector DB', 'MLOps', 'Tool Calling', 'Quarkus', 'MySQL']) {
+      expect(text.toLowerCase()).not.toContain(skill.toLowerCase());
+    }
+    expect(text).not.toMatch(/\b(Go|RAG|AWS|GCP)\b/);
+  });
+
+  it('says the FIAP finance app keeps Playwright out of CI until its CI runs it (captain goal, fintech-e2e-ci)', () => {
+    const fiap = OPEN_SOURCE.find((o) => o.id === 'fintech-fiap-2026');
+    const playwright = fiap?.points.filter((p) => /playwright/i.test(p)) ?? [];
+    expect(playwright).toHaveLength(1);
+    expect(playwright[0]).toMatch(/not run in CI/);
+  });
+
   it('labels the lab numbers as synthetic wherever they appear', () => {
     render(<App />);
     const lab = document.getElementById('lab');
