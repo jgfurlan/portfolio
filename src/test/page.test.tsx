@@ -5,8 +5,43 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { PORTRAIT_SIZES } from '../components/Portrait';
 import { render as renderOnServer } from '../entry-server';
-import { CASE_STUDIES, LAB, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
+import { CASE_STUDIES, HERO_STATS, LAB, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
 import { pngSize, webpSize } from './image-size';
+import { renderedText } from './rendered-text';
+
+/** Year claims that contradict facts.md: no 7+, none counted as engineering experience beyond Aug 2026. */
+const yearsClaims = (text: string) =>
+  [
+    /\b7\+/,
+    /years of experience\s*[0-9]+\+/i,
+    /\b[0-9]+\+?\s*years\s+(of|in|as)\s+(an?\s+)?(software|engineering|full[- ]stack|backend)/i,
+    /\b[0-9]+\+?\s*years\s+of\s+experience/i,
+  ]
+    .filter((rule) => rule.test(text))
+    .map(String);
+
+/** The UNSUPPORTED list of cv-verdade: skills with no fact in facts.md, with common aliases. */
+const UNSUPPORTED: readonly (readonly [string, RegExp])[] = [
+  ['Go', /\bGo\b/],
+  ['Kubernetes', /kubernetes/i],
+  ['K8s', /\bk8s\b/i],
+  ['Terraform', /terraform/i],
+  ['IaC', /\bIaC\b|infrastructure as code/i],
+  ['LangGraph', /langgraph/i],
+  ['Vector DB', /vector (db|database)/i],
+  ['RAG', /\bRAG\b/],
+  ['MLOps', /mlops/i],
+  ['AWS', /\bAWS\b/],
+  ['GCP', /\bGCP\b/],
+  ['OpenAI API', /open ?ai api/i],
+  ['Tool Calling', /tool calling/i],
+  ['Tailwind', /tailwind/i],
+  ['MySQL', /mysql/i],
+  ['Quarkus', /quarkus/i],
+  ['Distributed Systems', /distributed systems/i],
+  ['AI Agents Development', /ai agents development/i],
+];
+const unsupportedSkills = (text: string) => UNSUPPORTED.filter(([, re]) => re.test(text)).map(([name]) => name);
 
 // Vitest runs from the project root.
 const ROOT = process.cwd();
@@ -236,20 +271,22 @@ describe('verified facts', () => {
   });
 
   it('counts engineering from Aug 2026 and data work from Oct 2019, never as 7+ years (captain, anos_cv = separado)', () => {
-    render(<App />);
-    const text = document.body.textContent ?? '';
-    expect(text).not.toMatch(/\b[0-9]+\+?\s*years/i);
-    expect(text).toContain('software engineer since August 2026');
-    expect(text).toContain('since October 2019');
+    const stats = HERO_STATS.map((s) => `${s.value} ${s.label}`).join('\n');
+    expect(yearsClaims(`${renderedText()}\n${stats}`)).toEqual([]);
+    expect(within(document.getElementById('about') as HTMLElement).getByText(/since October 2019/)).toBeInTheDocument();
+    expect(document.getElementById('about')?.textContent).toContain('software engineer since August 2026');
   });
 
-  it('names no skill the facts bank does not confirm (cv-verdade UNSUPPORTED list)', () => {
-    render(<App />);
-    const text = document.body.textContent ?? '';
-    for (const skill of ['Kubernetes', 'Terraform', 'LangGraph', 'Vector DB', 'MLOps', 'Tool Calling', 'Quarkus', 'MySQL']) {
-      expect(text.toLowerCase()).not.toContain(skill.toLowerCase());
-    }
-    expect(text).not.toMatch(/\b(Go|RAG|AWS|GCP)\b/);
+  it('flags inflated years however the stat markup orders its label and value', () => {
+    expect(yearsClaims('years of experience7+')).not.toEqual([]);
+    expect(yearsClaims('7+ years of experience')).not.toEqual([]);
+    expect(yearsClaims('I have 7 years as a software engineer')).not.toEqual([]);
+    expect(yearsClaims('11 years in lab operations')).toEqual([]);
+  });
+
+  it('names none of the skills the facts bank lacks (cv-verdade UNSUPPORTED list)', () => {
+    expect(unsupportedSkills(renderedText())).toEqual([]);
+    expect(unsupportedSkills('Skills: Go, K8s, IaC and Open AI API')).toEqual(['Go', 'K8s', 'IaC', 'OpenAI API']);
   });
 
   it('says the FIAP finance app keeps Playwright out of CI until its CI runs it (captain goal, fintech-e2e-ci)', () => {
