@@ -33,11 +33,11 @@ export function About() {
             <div className="mt-6 space-y-4 text-[1.0625rem] leading-relaxed text-subtle">
               <p>
                 I spent eleven years in operations at <span className="text-fg">Laboratório Furlan</span>, a clinical
-                diagnostics lab, and in 2019 started automating its data analysis. That turned into software: a
-                supply-chain system on ERP data, then the lab’s private BI and monthly reports.
+                diagnostics lab, and since October 2019 I have automated its data analysis: a supply-chain system on
+                ERP data, then the lab’s private BI and monthly reports.
               </p>
               <p>
-                At <span className="text-fg">Hubib SuperApp</span> I worked on payments, admin products and regulatory
+                I have worked as a software engineer since August 2026. At <span className="text-fg">Hubib SuperApp</span> I worked on payments, admin products and regulatory
                 reporting. Today I’m at <span className="text-fg">TCR Finance</span>, building backend and full stack
                 services for cross-border payment flows and liquidity operations.
               </p>

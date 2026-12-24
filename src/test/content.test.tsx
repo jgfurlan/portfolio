@@ -1,19 +1,6 @@
-import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { brokenRules, CONTENT_RULES } from '../../scripts/content-rules.mjs';
-import { App } from '../App';
-
-function renderedText(): string {
-  render(<App />);
-  const parts = [document.body.textContent ?? ''];
-  for (const el of document.querySelectorAll('*')) {
-    for (const attr of ['alt', 'aria-label', 'title', 'href', 'src', 'srcset']) {
-      const value = el.getAttribute(attr);
-      if (value) parts.push(value);
-    }
-  }
-  return parts.join('\n');
-}
+import { renderedText } from './rendered-text';
 
 describe('content rules', () => {
   it('catch every forbidden pattern they are meant to catch', () => {
