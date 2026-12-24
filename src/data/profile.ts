@@ -452,7 +452,7 @@ export interface OpenSourceItem {
   readonly id: string;
   readonly repo: string;
   readonly title: string;
-  readonly status: 'Merged' | 'Public tool';
+  readonly status: 'Merged' | 'Public tool' | 'Academic project';
   readonly date: string;
   readonly language: string;
   readonly href: string;
@@ -507,6 +507,23 @@ export const OPEN_SOURCE: readonly OpenSourceItem[] = [
     href: 'https://github.com/jgfurlan/gemini-axi',
     summary: 'A Rust CLI that lets agents use the Gemini web app (chat, Deep Research, Gems) through the signed-in browser over CDP, without an API key.',
     points: ['TOON output contract for agents', 'Strict argument validation before browser access', 'Commands never prompt interactively'],
+  },
+  {
+    id: 'fintech-fiap-2026',
+    repo: 'jgfurlan/fintech-fiap-2026',
+    title: 'Personal finance app (FIAP)',
+    status: 'Academic project',
+    date: 'Dec 2026',
+    language: 'Java',
+    href: 'https://github.com/jgfurlan/fintech-fiap-2026',
+    summary: 'A personal finance app for my Systems Analysis degree: a Spring Boot API on Oracle with a React and TypeScript front end. Synthetic data only.',
+    points: [
+      'Money as BigDecimal and NUMBER(15,2), rounded half-even',
+      'Versioned schema that the API validates on startup',
+      'Session login, and each user reads only their own data',
+      'JUnit and MockMvc against a real Oracle in CI, plus Playwright and axe',
+      'Implemented by coding agents under my direction',
+    ],
   },
 ];
 

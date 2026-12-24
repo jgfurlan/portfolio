@@ -218,12 +218,21 @@ describe('verified facts', () => {
     expect((first?.value ?? 0) + deltas).toBe(last?.value);
   });
 
-  it('lists only merged pull requests and the public tool as open source', () => {
-    expect(OPEN_SOURCE.map((o) => o.id)).toEqual(['warp-12380', 'warp-16373', 'gemini-axi']);
+  it('lists only merged pull requests, the public tool and the academic project as open source', () => {
+    expect(OPEN_SOURCE.map((o) => o.id)).toEqual(['warp-12380', 'warp-16373', 'gemini-axi', 'fintech-fiap-2026']);
     for (const item of OPEN_SOURCE) {
-      expect(['Merged', 'Public tool']).toContain(item.status);
+      expect(['Merged', 'Public tool', 'Academic project']).toContain(item.status);
       if (item.status === 'Merged') expect(item.href).toMatch(/^https:\/\/github\.com\/warpdotdev\/warp\/pull\/(12380|16373)$/);
     }
+  });
+
+  it('renders the FIAP academic project card with its repository link', () => {
+    render(<App />);
+    const section = document.getElementById('open-source') as HTMLElement;
+    const link = within(section).getByRole('link', { name: 'Personal finance app (FIAP)' });
+    expect(link).toHaveAttribute('href', 'https://github.com/jgfurlan/fintech-fiap-2026');
+    expect(within(section).getByText('Academic project')).toBeInTheDocument();
+    expect(within(section).getByText('Implemented by coding agents under my direction')).toBeInTheDocument();
   });
 
   it('labels the lab numbers as synthetic wherever they appear', () => {
