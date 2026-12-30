@@ -55,6 +55,9 @@ test.describe('FIAP section', () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto('/');
+    // A glossary whose translation column overflows keeps its own box width but grows its scroll width.
+    const spill = await page.locator('#fiap dl').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+    expect(spill).toBe(0);
     for (const selector of ['#fiap article', '#fiap article button', '#open-source article']) {
       for (const box of await page.locator(selector).evaluateAll((els) =>
         els.map((el) => {
