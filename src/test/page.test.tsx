@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { PORTRAIT_SIZES } from '../components/Portrait';
 import { render as renderOnServer } from '../entry-server';
-import { CASE_STUDIES, HERO_STATS, LAB, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
+import { CASE_STUDIES, FIAP_PROJECTS, HERO_STATS, LAB, NAV, OPEN_SOURCE, PROFILE, SYNTHETIC_BRIDGE } from '../data/profile';
 import { pngSize, webpSize } from './image-size';
 import { renderedText } from './rendered-text';
 
@@ -161,7 +161,8 @@ describe('accessible names', () => {
     expect(screen.getByRole('link', { name: `${PROFILE.shortName}, back to top` })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Read the page/ })).toBeInTheDocument();
     const fullScreen = screen.getAllByRole('button', { name: /^Full screen/ });
-    expect(fullScreen.length).toBe(CASE_STUDIES.filter((c) => c.screens.length > 0).length);
+    const fiapScreens = FIAP_PROJECTS.filter((p) => p.screen).length;
+    expect(fullScreen.length).toBe(CASE_STUDIES.filter((c) => c.screens.length > 0).length + fiapScreens);
   });
 });
 
@@ -206,8 +207,8 @@ describe('images', () => {
   });
 
   it('cover every screenshot listed in the case studies, at the size they declare', () => {
-    const screens = CASE_STUDIES.flatMap((c) => c.screens);
-    expect(screens.length).toBeGreaterThanOrEqual(9);
+    const screens = [...CASE_STUDIES.flatMap((c) => c.screens), ...FIAP_PROJECTS.flatMap((p) => (p.screen ? [p.screen] : []))];
+    expect(screens.length).toBeGreaterThanOrEqual(11);
     for (const s of screens) {
       expect(webpSize(publicFile(s.src)), s.src).toEqual({ width: s.width, height: s.height });
       expect(s.alt.length).toBeGreaterThan(20);
@@ -219,7 +220,7 @@ describe('images', () => {
 
   it('give every screenshot a 4:3 phone crop at about twice a phone display width', () => {
     // A 320 to 360 px wide frame on a 2x screen needs 640 to 720 source pixels to stay sharp.
-    for (const s of CASE_STUDIES.flatMap((c) => c.screens)) {
+    for (const s of [...CASE_STUDIES.flatMap((c) => c.screens), ...FIAP_PROJECTS.flatMap((p) => (p.screen ? [p.screen] : []))]) {
       const size = webpSize(publicFile(s.mobile.src));
       expect(size, s.mobile.src).toEqual({ width: s.mobile.width, height: s.mobile.height });
       expect(size.width).toBeGreaterThanOrEqual(640);
@@ -253,12 +254,22 @@ describe('verified facts', () => {
     expect((first?.value ?? 0) + deltas).toBe(last?.value);
   });
 
-  it('lists only merged pull requests, the public tool and the academic project as open source', () => {
-    expect(OPEN_SOURCE.map((o) => o.id)).toEqual(['warp-12380', 'warp-16373', 'gemini-axi', 'fintech-fiap-2026']);
-    for (const item of OPEN_SOURCE) {
-      expect(['Merged', 'Public tool', 'Academic project']).toContain(item.status);
-      if (item.status === 'Merged') expect(item.href).toMatch(/^https:\/\/github\.com\/warpdotdev\/warp\/pull\/(12380|16373)$/);
-    }
+  it('lists the recess pull requests with the status facts.md gives them (open stays Open)', () => {
+    const status = Object.fromEntries(OPEN_SOURCE.map((o) => [o.id, o.status]));
+    expect(status).toEqual({
+      'warp-12380': 'Merged',
+      'warp-16373': 'Merged',
+      'gh-axi-294': 'Merged',
+      'axi-322': 'Merged via maintainer',
+      'chrome-devtools-axi-224': 'Open',
+      'temporal-843': 'Open',
+      'infisical-8540': 'Open',
+      'gemini-axi': 'Public tool',
+      'fintech-fiap-2026': 'Academic project',
+    });
+    const maintainerPort = OPEN_SOURCE.find((o) => o.id === 'axi-322');
+    expect(maintainerPort?.href).toBe('https://github.com/kunchenguid/axi/pull/322');
+    expect(JSON.stringify(OPEN_SOURCE)).not.toMatch(/axi\/pull\/321|#2837|#2839/);
   });
 
   it('renders the FIAP academic project card with its repository link', () => {
@@ -289,11 +300,25 @@ describe('verified facts', () => {
     expect(unsupportedSkills('Skills: Go, K8s, IaC and Open AI API')).toEqual(['Go', 'K8s', 'IaC', 'OpenAI API']);
   });
 
-  it('says the FIAP finance app keeps Playwright out of CI until its CI runs it (captain goal, fintech-e2e-ci)', () => {
+  it('says the FIAP finance app runs Playwright in CI since PR #23 (facts.md, 2026-12-30)', () => {
     const fiap = OPEN_SOURCE.find((o) => o.id === 'fintech-fiap-2026');
     const playwright = fiap?.points.filter((p) => /playwright/i.test(p)) ?? [];
     expect(playwright).toHaveLength(1);
-    expect(playwright[0]).toMatch(/not run in CI/);
+    expect(playwright[0]).toMatch(/runs in CI.*PR #23/);
+    expect(fiap?.points.join(' ')).not.toMatch(/not run in CI/);
+  });
+
+  it('keeps TerraPulse unlinked because its repository is private, and shows no model numbers for guarda-pii-br', () => {
+    const terrapulse = FIAP_PROJECTS.find((p) => p.id === 'terrapulse');
+    expect(terrapulse?.links).toEqual([]);
+    expect(terrapulse?.access).toMatch(/Private/);
+    expect(JSON.stringify(FIAP_PROJECTS)).not.toMatch(/github\.com\/jgfurlan\/terrapulse/i);
+    const guarda = FIAP_PROJECTS.find((p) => p.id === 'guarda-pii-br');
+    expect(guarda?.points.join(' ')).toMatch(/not yet evaluated against real models/);
+    expect(guarda?.links.map((l) => l.href)).toEqual([
+      'https://jgfurlan.github.io/guarda-pii-br/',
+      'https://github.com/jgfurlan/guarda-pii-br',
+    ]);
   });
 
   it('labels the lab numbers as synthetic wherever they appear', () => {

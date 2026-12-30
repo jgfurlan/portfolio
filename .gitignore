@@ -6,3 +6,5 @@ dist-ssr
 coverage
 .vite
 .ssr
+test-results
+playwright-report

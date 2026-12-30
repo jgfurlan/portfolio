@@ -1,6 +1,7 @@
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
+import { FiapWork } from './components/FiapWork';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { LabSection } from './components/LabSection';
@@ -20,6 +21,7 @@ export function App() {
               <Hero />
               <Work />
               <LabSection />
+              <FiapWork />
               <OpenSource />
               <About />
               <Contact />

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { OPEN_SOURCE, type OpenSourceItem } from '../data/profile';
 import { Icon } from './ui/Icon';
 import { Reveal } from './ui/Reveal';
@@ -21,7 +22,7 @@ function DiffBar({ additions, deletions }: { readonly additions: number; readonl
 }
 
 function Card({ item }: { readonly item: OpenSourceItem }) {
-  const merged = item.status === 'Merged';
+  const merged = item.status === 'Merged' || item.status === 'Merged via maintainer';
   return (
     <article className="panel group relative flex h-full flex-col rounded-[1.4rem] p-6 transition-[transform,border-color] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-fg/15">
       <div className="flex items-center justify-between gap-3">
@@ -75,24 +76,60 @@ function Card({ item }: { readonly item: OpenSourceItem }) {
   );
 }
 
+type Filter = 'all' | 'merged' | 'open';
+
+const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'merged', label: 'Merged' },
+  { id: 'open', label: 'Open' },
+];
+
+function matches(item: OpenSourceItem, filter: Filter): boolean {
+  if (filter === 'open') return item.status === 'Open';
+  if (filter === 'merged') return item.status === 'Merged' || item.status === 'Merged via maintainer';
+  return true;
+}
+
 export function OpenSource() {
+  const [filter, setFilter] = useState<Filter>('all');
+  const items = OPEN_SOURCE.filter((item) => matches(item, filter));
   return (
     <section id="open-source" aria-labelledby="oss-title" className="relative py-14 sm:py-16">
       <div className="container-page">
         <SectionHeading
           id="oss-title"
           eyebrow="Open source"
-          lede="Two Rust pull requests merged into Warp, each closing an open issue, and a public Rust tool that lets agents drive the Gemini web app, plus a FIAP finance app in Java."
+          lede="Merged pull requests in Warp and gh-axi, a catalog entry the axi maintainer applied for me, and a public Rust tool for the Gemini web app. Pull requests still waiting on a maintainer are marked Open, plus a FIAP finance app in Java."
         >
-          Merged upstream, <em className="text-iris">in Rust.</em>
+          Upstream, <em className="text-iris">merged and open.</em>
         </SectionHeading>
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {OPEN_SOURCE.map((item, i) => (
+        <div role="group" aria-label="Filter by pull request status" className="mt-8 flex flex-wrap gap-1.5">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={`rounded-full px-3.5 py-1.5 text-[0.8125rem] transition-colors duration-300 ${
+                filter === f.id
+                  ? 'border border-fg bg-fg text-night'
+                  : 'border border-fg/10 bg-overlay/40 text-subtle hover:border-fg/20 hover:text-fg'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, i) => (
             <Reveal key={item.id} delay={i * 0.06} className="h-full">
               <Card item={item} />
             </Reveal>
           ))}
         </div>
+        <p className="sr-only" role="status">
+          {items.length} of {OPEN_SOURCE.length} items shown
+        </p>
       </div>
     </section>
   );

@@ -1,8 +1,9 @@
 # Portfolio - Joao Gabriel Furlan
 
 Personal engineering portfolio landing page: the Pop-Up System, DeCripto, Pulso,
-the Hubib back-office, payment integrity, Laboratório Furlan data and BI, and
-merged open-source work, on a Rosé Pine palette.
+the Hubib back-office, payment integrity, Laboratório Furlan data and BI, the FIAP
+projects and public showcase, and open-source work (merged and still open), on a
+Rosé Pine palette.
 
 ## Stack
 
@@ -19,7 +20,12 @@ pnpm install
 pnpm dev            # development server
 pnpm verify         # typecheck, lint, tests, content check and production build
 pnpm preview        # serve dist on http://127.0.0.1:4173
+pnpm test:e2e       # build, serve on localhost and drive the page in Chromium as a visitor
 ```
+
+The end-to-end tests live in `e2e/` and use Playwright. Install its browser once with
+`pnpm exec playwright install chromium`. They run one worker at a time against the
+production build, never against a remote site.
 
 `pnpm build` also prerenders the page into `dist/index.html`, so the headline and
 portrait paint before any JavaScript runs; the client then hydrates it.
@@ -33,7 +39,9 @@ rules to the rendered page, attributes included.
 ## Data and screenshots
 
 - Every claim comes from merged pull requests, repository READMEs or the profile
-  facts. Only public open-source work is cited by repository and pull request.
+  facts. Only public open-source work is cited by repository and pull request. A pull
+  request that is still open is badged Open, and a private repository (TerraPulse) is
+  described without a link.
 - Screenshots in `public/images/work` show synthetic, mock or local test data, with
   anything sensitive cropped or blurred. The example message in the pop-up editor
   was replaced with neutral copy.
