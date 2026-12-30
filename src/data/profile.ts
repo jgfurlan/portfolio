@@ -40,6 +40,7 @@ export interface NavItem {
 export const NAV: readonly NavItem[] = [
   { id: 'work', label: 'Work' },
   { id: 'lab', label: 'Data & BI' },
+  { id: 'fiap', label: 'FIAP' },
   { id: 'open-source', label: 'Open source' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
@@ -448,11 +449,14 @@ export const LAB_PIPELINE: readonly { readonly title: string; readonly detail: s
   { title: 'Panel + PDF', detail: 'Offline HTML, A4 report' },
 ];
 
+export type OpenSourceStatus = 'Merged' | 'Merged via maintainer' | 'Open' | 'Public tool' | 'Academic project';
+
 export interface OpenSourceItem {
   readonly id: string;
   readonly repo: string;
   readonly title: string;
-  readonly status: 'Merged' | 'Public tool' | 'Academic project';
+  /** 'Merged via maintainer' is a pull request closed and re-applied by its maintainer, never counted as the author's own merge. */
+  readonly status: OpenSourceStatus;
   readonly date: string;
   readonly language: string;
   readonly href: string;
@@ -498,6 +502,72 @@ export const OPEN_SOURCE: readonly OpenSourceItem[] = [
     ],
   },
   {
+    id: 'axi-322',
+    repo: 'kunchenguid/axi',
+    title: 'gemini-axi in the community catalog',
+    status: 'Merged via maintainer',
+    date: 'Dec 24, 2026',
+    language: 'YAML',
+    href: 'https://github.com/kunchenguid/axi/pull/322',
+    additions: 52,
+    deletions: 0,
+    summary: 'My catalog entry for gemini-axi was applied by the maintainer as a port of my own pull request, which was closed unmerged.',
+    points: ['Merged by the maintainer in #322, as a port of #321', 'Tag v0.1.0 on jgfurlan/gemini-axi'],
+  },
+  {
+    id: 'gh-axi-294',
+    repo: 'kunchenguid/gh-axi',
+    title: 'Review threads: pr threads and pr thread-reply',
+    status: 'Merged',
+    date: 'Dec 25, 2026',
+    language: 'TypeScript',
+    href: 'https://github.com/kunchenguid/gh-axi/pull/294',
+    additions: 637,
+    deletions: 3,
+    issue: { label: 'Closes #248', href: 'https://github.com/kunchenguid/gh-axi/issues/248' },
+    summary: 'Two new subcommands to list and answer the review threads of a pull request.',
+    points: ['Suggestions and README docs for the new commands', 'A helper that strips known HTML tags but keeps generics like a<b && c>d', 'Unit tests with mocks; not run against a live pull request'],
+  },
+  {
+    id: 'chrome-devtools-axi-224',
+    repo: 'kunchenguid/chrome-devtools-axi',
+    title: 'Bring the page to the front before screenshots',
+    status: 'Open',
+    date: 'Dec 30, 2026',
+    language: 'TypeScript',
+    href: 'https://github.com/kunchenguid/chrome-devtools-axi/pull/224',
+    additions: 61,
+    deletions: 1,
+    summary: 'select_page calls bringToFront before take_screenshot and emulate. The maintainer marked it as their decision because it changes default behavior.',
+    points: ['No new push requested by the maintainer', 'A live check with a real window was inconclusive'],
+  },
+  {
+    id: 'temporal-843',
+    repo: 'temporalio/ai-integrations',
+    title: 'Memory fix for repeated union validation in openai_agents',
+    status: 'Open',
+    date: 'Dec 30, 2026',
+    language: 'Python',
+    href: 'https://github.com/temporalio/ai-integrations/pull/843',
+    additions: 65,
+    deletions: 1,
+    issue: { label: 'Issue #816', href: 'https://github.com/temporalio/ai-integrations/issues/816' },
+    summary: 'Avoids validating the same unions again for each input item. In a local run on identical 7,504,083 bytes, the last turn went from 10.423 to 0.892 ms.',
+    points: ['CI and security checks wait on the maintainers, and there is no review yet', 'Local peak process memory went from 325.75 to 301.06 MiB; the 795 ms in the report was not reproduced'],
+  },
+  {
+    id: 'infisical-8540',
+    repo: 'Infisical/infisical',
+    title: 'Webhook Secret Path help text and glob tests',
+    status: 'Open',
+    date: 'Dec 30, 2026',
+    language: 'TypeScript',
+    href: 'https://github.com/Infisical/infisical/pull/8540',
+    issue: { label: 'Issue #8483', href: 'https://github.com/Infisical/infisical/issues/8483' },
+    summary: 'Explains that /** matches subfolders and / only the root, in the description of the webhook Secret Path field.',
+    points: ['Unit tests for the glob, with picomatch', 'Rebased on main, with the text ported to the new form'],
+  },
+  {
     id: 'gemini-axi',
     repo: 'jgfurlan/gemini-axi',
     title: 'gemini-axi',
@@ -521,9 +591,120 @@ export const OPEN_SOURCE: readonly OpenSourceItem[] = [
       'Money as BigDecimal and NUMBER(15,2), rounded half-even',
       'Versioned schema that the API validates on startup',
       'Session login, and each user reads only their own data',
-      'JUnit and MockMvc against a real Oracle in CI; Playwright and axe tests are in the repository but not run in CI',
+      'JUnit and MockMvc against a real Oracle in CI',
+      'Playwright runs in CI on every pull request and push to main, in Chromium against Oracle Free in a container (PR #23, merged Dec 30, 2026)',
       'Implemented by coding agents under my direction',
     ],
+  },
+];
+
+export interface FiapLink {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface FiapProject {
+  readonly id: string;
+  readonly title: string;
+  readonly kicker: string;
+  /** What the reader can check: a public repository, a private one, or a live demo. */
+  readonly access: string;
+  readonly summary: string;
+  readonly points: readonly string[];
+  readonly links: readonly FiapLink[];
+  readonly screen?: Screen;
+}
+
+/** Each line was checked on GitHub on 2026-12-30. */
+export const FIAP_PROJECTS: readonly FiapProject[] = [
+  {
+    id: 'terrapulse',
+    title: 'TerraPulse',
+    kicker: 'FIAP Space Solution',
+    access: 'Private repository, no public link',
+    summary:
+      'Real INPE alerts on a map, with a chat agent that answers from the data and names the alert it used. Merged on Dec 30, 2026 with a passing CI run on main.',
+    points: [
+      'Real public INPE alerts (DETER and PRODES) in PostGIS, loaded idempotently, replacing four fixed markers',
+      'Map of polygons with filters by state, source and date',
+      'The chat agent only runs four fixed, parameterized PostGIS queries, never generated SQL',
+      'It cites the id of each alert, drops ids it could not verify, writes traces and defends against prompt injection',
+      'Anthropic, Ollama or an offline replay as the model; the README demo used the replay, with no model call',
+      'The vegetation index in the database is sample data, not a measurement',
+    ],
+    links: [],
+  },
+  {
+    id: 'jovi-flow',
+    title: 'JOVI Flow',
+    kicker: 'FIAP JOVI Challenge',
+    access: 'Public repository and live demo',
+    summary:
+      'My FIAP JOVI Challenge web app, now with a green CI and a live page. The app itself did not change; the work was CI and documentation (PR #42, merged Dec 24, 2026).',
+    points: [
+      'Stylelint back to green',
+      'A mobile audit and a Lighthouse mobile budget (under 150 KB transferred) that block the deploy',
+      'An English README with a GIF and a link to the live page',
+      'Two build dependencies updated',
+    ],
+    links: [
+      { label: 'Live demo', href: 'https://jgfurlan.github.io/JOVI-Flow-FIAP-2026/' },
+      { label: 'Repository', href: 'https://github.com/jgfurlan/JOVI-Flow-FIAP-2026' },
+    ],
+    screen: {
+      id: 'jovi-demo',
+      label: 'Demo mode',
+      caption: 'The live page without a camera: demo mode with a simulated feed, no real photo.',
+      src: asset('/images/work/jovi-demo.webp'),
+      width: 1440,
+      height: 900,
+      alt: 'JOVI Flow in demo mode: a blue and yellow simulated camera feed with a shutter button and a demo mode badge',
+      chrome: 'jgfurlan.github.io/JOVI-Flow-FIAP-2026',
+      mobile: crop('jovi-demo'),
+      glossary: [
+        ['MODO DEMO', 'Demo mode', 'wide'],
+        ['Sugestão: Luz Natural', 'Suggestion: natural light'],
+        ['Modo Demo: nenhuma câmera encontrada', 'Demo mode: no camera found'],
+        ['SIMULAÇÃO', 'Simulation', 'wide'],
+      ],
+    },
+  },
+  {
+    id: 'guarda-pii-br',
+    title: 'guarda-pii-br',
+    kicker: 'Public showcase, MIT',
+    access: 'Public repository and in-browser playground',
+    summary:
+      'A library that masks Brazilian personal data and filters LLM output, in TypeScript and Python. Merged Dec 30, 2026 with CI and the Pages deploy passing.',
+    points: [
+      'Masks CPF, CNPJ, Pix keys, phone numbers, e-mail and names, and filters LLM output',
+      'No runtime dependencies, and the same conformance cases in both packages',
+      'Synthetic attacks and 100% synthetic data; the playground has no network calls and no analytics',
+      'Not published to any package registry, and not yet evaluated against real models',
+    ],
+    links: [
+      { label: 'Playground', href: 'https://jgfurlan.github.io/guarda-pii-br/' },
+      { label: 'Repository', href: 'https://github.com/jgfurlan/guarda-pii-br' },
+    ],
+    screen: {
+      id: 'guarda-playground',
+      label: 'Playground',
+      caption: 'The playground with a synthetic support ticket: the masked text on the right and the output filter below it.',
+      src: asset('/images/work/guarda-playground.webp'),
+      width: 1440,
+      height: 900,
+      alt: 'The guarda-pii-br playground showing a synthetic ticket with its CPF, e-mail, phone and Pix key replaced by markers',
+      chrome: 'jgfurlan.github.io/guarda-pii-br',
+      mobile: crop('guarda-playground'),
+      glossary: [
+        ['Máscara', 'Mask'],
+        ['Texto de entrada', 'Input text'],
+        ['Filtro de saída', 'Output filter', 'wide'],
+        ['BLOQUEADO', 'Blocked', 'wide'],
+        ['Limpar', 'Clear'],
+        ['Copiar', 'Copy', 'wide'],
+      ],
+    },
   },
 ];
 
