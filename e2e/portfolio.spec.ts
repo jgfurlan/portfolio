@@ -1,8 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// Source: the LAF-86 goal and the standing rule that every new section or button gets an
-// end-to-end test as a user on localhost. Expected values come from profile/facts.md, 2026-12-30.
-
 test.describe('FIAP section', () => {
   test('a visitor reaches it from the header and reads three projects', async ({ page }) => {
     await page.goto('/');
@@ -50,6 +47,24 @@ test.describe('FIAP section', () => {
       const img = page.locator(`#${project} img`).first();
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => (el as unknown as { currentSrc: string }).currentSrc)).toContain(crop);
+    }
+    await context.close();
+  });
+
+  test('on a phone every card and its Full screen button fit inside the window', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto('/');
+    for (const selector of ['#fiap article', '#fiap article button', '#open-source article']) {
+      for (const box of await page.locator(selector).evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right };
+        }),
+      )) {
+        expect(box.left, selector).toBeGreaterThanOrEqual(0);
+        expect(box.right, selector).toBeLessThanOrEqual(390);
+      }
     }
     await context.close();
   });

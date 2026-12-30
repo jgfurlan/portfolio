@@ -533,39 +533,39 @@ export const OPEN_SOURCE: readonly OpenSourceItem[] = [
     repo: 'kunchenguid/chrome-devtools-axi',
     title: 'Bring the page to the front before screenshots',
     status: 'Open',
-    date: 'Open on Dec 30, 2026',
+    date: 'Dec 30, 2026',
     language: 'TypeScript',
     href: 'https://github.com/kunchenguid/chrome-devtools-axi/pull/224',
     additions: 61,
     deletions: 1,
     summary: 'select_page calls bringToFront before take_screenshot and emulate. The maintainer marked it as their decision because it changes default behavior.',
-    points: ['Still open, no new push requested', 'A live check with a real window was inconclusive'],
+    points: ['No new push requested by the maintainer', 'A live check with a real window was inconclusive'],
   },
   {
     id: 'temporal-843',
     repo: 'temporalio/ai-integrations',
     title: 'Memory fix for repeated union validation in openai_agents',
     status: 'Open',
-    date: 'Open on Dec 30, 2026',
+    date: 'Dec 30, 2026',
     language: 'Python',
     href: 'https://github.com/temporalio/ai-integrations/pull/843',
     additions: 65,
     deletions: 1,
     issue: { label: 'Issue #816', href: 'https://github.com/temporalio/ai-integrations/issues/816' },
     summary: 'Avoids validating the same unions again for each input item. In a local run on identical 7,504,083 bytes, the last turn went from 10.423 to 0.892 ms.',
-    points: ['Still open: CI and security checks wait on the maintainers, no review yet', 'Local peak process memory went from 325.75 to 301.06 MiB; the 795 ms in the report was not reproduced'],
+    points: ['CI and security checks wait on the maintainers, and there is no review yet', 'Local peak process memory went from 325.75 to 301.06 MiB; the 795 ms in the report was not reproduced'],
   },
   {
     id: 'infisical-8540',
     repo: 'Infisical/infisical',
     title: 'Webhook Secret Path help text and glob tests',
     status: 'Open',
-    date: 'Open on Dec 30, 2026',
+    date: 'Dec 30, 2026',
     language: 'TypeScript',
     href: 'https://github.com/Infisical/infisical/pull/8540',
     issue: { label: 'Issue #8483', href: 'https://github.com/Infisical/infisical/issues/8483' },
-    summary: 'Explains that /** matches subfolders and / only the root, and adds unit tests for the glob. Rebased on main for the new form.',
-    points: ['Still open'],
+    summary: 'Explains that /** matches subfolders and / only the root, in the description of the webhook Secret Path field.',
+    points: ['Unit tests for the glob, with picomatch', 'Rebased on main, with the text ported to the new form'],
   },
   {
     id: 'gemini-axi',
@@ -615,7 +615,7 @@ export interface FiapProject {
   readonly screen?: Screen;
 }
 
-/** Recess deliveries, each line taken from facts.md as checked on GitHub on 2026-12-30. */
+/** Each line was checked on GitHub on 2026-12-30. */
 export const FIAP_PROJECTS: readonly FiapProject[] = [
   {
     id: 'terrapulse',
@@ -662,7 +662,7 @@ export const FIAP_PROJECTS: readonly FiapProject[] = [
       chrome: 'jgfurlan.github.io/JOVI-Flow-FIAP-2026',
       mobile: crop('jovi-demo'),
       glossary: [
-        ['MODO DEMO', 'Demo mode'],
+        ['MODO DEMO', 'Demo mode', 'wide'],
         ['Sugestão: Luz Natural', 'Suggestion: natural light'],
         ['Modo Demo: nenhuma câmera encontrada', 'Demo mode: no camera found'],
         ['SIMULAÇÃO', 'Simulation', 'wide'],
@@ -699,9 +699,9 @@ export const FIAP_PROJECTS: readonly FiapProject[] = [
       glossary: [
         ['Máscara', 'Mask'],
         ['Texto de entrada', 'Input text'],
-        ['Filtro de saída', 'Output filter'],
-        ['BLOQUEADO', 'Blocked'],
-        ['Limpar', 'Clear', 'wide'],
+        ['Filtro de saída', 'Output filter', 'wide'],
+        ['BLOQUEADO', 'Blocked', 'wide'],
+        ['Limpar', 'Clear'],
         ['Copiar', 'Copy', 'wide'],
       ],
     },

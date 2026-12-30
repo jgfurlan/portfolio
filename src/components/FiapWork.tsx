@@ -63,7 +63,7 @@ export function FiapWork() {
         >
           Shipped over the <em className="text-iris">break.</em>
         </SectionHeading>
-        <div className="mt-10 grid items-start gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
           {FIAP_PROJECTS.map((project, i) => (
             <Reveal key={project.id} delay={i * 0.06} className="h-full">
               <Project project={project} />

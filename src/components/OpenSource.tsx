@@ -25,7 +25,7 @@ function Card({ item }: { readonly item: OpenSourceItem }) {
   const merged = item.status === 'Merged' || item.status === 'Merged via maintainer';
   return (
     <article className="panel group relative flex h-full flex-col rounded-[1.4rem] p-6 transition-[transform,border-color] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-fg/15">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span className="font-mono text-xs text-subtle">{item.repo}</span>
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[0.6875rem] ring-1 ${
@@ -120,7 +120,7 @@ export function OpenSource() {
             </button>
           ))}
         </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
             <Reveal key={item.id} delay={i * 0.06} className="h-full">
               <Card item={item} />

@@ -6,7 +6,7 @@ import { LightboxProvider } from '../components/Lightbox';
 import { PulsoEdition } from '../components/PulsoEdition';
 import { ScreenGallery } from '../components/ScreenGallery';
 import { Waterfall } from '../components/Waterfall';
-import { CASE_STUDIES, SYNTHETIC_BRIDGE } from '../data/profile';
+import { CASE_STUDIES, FIAP_PROJECTS, SYNTHETIC_BRIDGE } from '../data/profile';
 import { PULSO_EDITIONS, summarize, type PulsoEditionData } from '../data/pulso';
 import { setReducedMotion } from './media';
 
@@ -110,6 +110,27 @@ describe('Screen glossary', () => {
       }
       view.unmount();
     }
+  });
+
+  it('hides the FIAP labels that the phone crops cut off and keeps the ones they show', () => {
+    const labels = (id: string) => {
+      const shown = FIAP_PROJECTS.find((p) => p.id === id)?.screen;
+      const view = render(
+        <LightboxProvider>
+          <ScreenGallery title={id} screens={shown ? [shown] : []} />
+        </LightboxProvider>,
+      );
+      const result = Object.fromEntries(
+        [...view.container.querySelectorAll('dl > div')].map((pair) => [
+          pair.querySelector('dt')?.textContent,
+          pair.classList.contains('hidden'),
+        ]),
+      );
+      view.unmount();
+      return result;
+    };
+    expect(labels('jovi-flow')).toMatchObject({ 'MODO DEMO': true, 'Sugestão: Luz Natural': false });
+    expect(labels('guarda-pii-br')).toMatchObject({ 'Filtro de saída': true, BLOQUEADO: true, Máscara: false, Limpar: false });
   });
 });
 

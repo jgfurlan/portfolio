@@ -254,7 +254,7 @@ describe('verified facts', () => {
     expect((first?.value ?? 0) + deltas).toBe(last?.value);
   });
 
-  it('lists the recess pull requests with the status facts.md gives them (open stays Open)', () => {
+  it('lists the recess pull requests with the status GitHub showed on 2026-12-30 (open stays Open)', () => {
     const status = Object.fromEntries(OPEN_SOURCE.map((o) => [o.id, o.status]));
     expect(status).toEqual({
       'warp-12380': 'Merged',
@@ -300,7 +300,7 @@ describe('verified facts', () => {
     expect(unsupportedSkills('Skills: Go, K8s, IaC and Open AI API')).toEqual(['Go', 'K8s', 'IaC', 'OpenAI API']);
   });
 
-  it('says the FIAP finance app runs Playwright in CI since PR #23 (facts.md, 2026-12-30)', () => {
+  it('says the FIAP finance app runs Playwright in CI since PR #23', () => {
     const fiap = OPEN_SOURCE.find((o) => o.id === 'fintech-fiap-2026');
     const playwright = fiap?.points.filter((p) => /playwright/i.test(p)) ?? [];
     expect(playwright).toHaveLength(1);
